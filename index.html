@@ -2,1119 +2,275 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>VIP Access | برای عشقه زندگیم الما💖💘🥹 ✨</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>چرا عاشقتم؟ ✨</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <style>
-        :root {
-            --bg-color: #050611;
-            --card-bg: rgba(15, 18, 35, 0.85);
-            --accent-pink: #ff2a6d;
-            --accent-cyan: #05d9e8;
-            --accent-gold: #ffb703;
-            --accent-purple: #b5179e;
-            --text-color: #f8fafc;
-        }
-
         * {
             box-sizing: border-box;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', sans-serif;
         }
 
-        body, html {
-            margin: 0; padding: 0;
-            width: 100%; height: 100%;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: 'Segoe UI', Tahoma, 'Vazirmatn', sans-serif;
-            overflow: hidden;
-        }
-
-        canvas#bgCanvas {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 1;
-        }
-
-        /* Romantic Music Floating Controller Button */
-        .music-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 999;
-            background: rgba(255, 42, 109, 0.3);
-            border: 1px solid var(--accent-pink);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 30px;
-            font-size: 0.85rem;
-            cursor: pointer;
+        body {
+            background: linear-gradient(135deg, #ffe6e8 0%, #fff1f3 50%, #f0e6ff 100%);
+            min-height: 100vh;
             display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 0 15px rgba(255, 42, 109, 0.5);
-            animation: pulseMusicBtn 2s infinite alternate;
-        }
-
-        @keyframes pulseMusicBtn {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.05); box-shadow: 0 0 25px rgba(5, 217, 232, 0.8); }
-        }
-
-        /* Top Persistent Avatar Header for Alma */
-        .gf-avatar-wrapper {
-            position: fixed;
-            top: 15px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 90;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            pointer-events: none;
-            transition: opacity 0.5s ease;
-        }
-
-        .heart-frame {
-            position: relative;
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            padding: 3px;
-            background: linear-gradient(135deg, var(--accent-pink), var(--accent-cyan), var(--accent-gold));
-            box-shadow: 0 0 25px rgba(255, 42, 109, 0.7), 0 0 10px rgba(5, 217, 232, 0.5);
-            animation: pulseGlow 3s infinite alternate;
-        }
-
-        @keyframes pulseGlow {
-            0% { box-shadow: 0 0 15px rgba(255, 42, 109, 0.6), 0 0 30px rgba(255, 42, 109, 0.3); transform: scale(1); }
-            100% { box-shadow: 0 0 25px rgba(5, 217, 232, 0.9), 0 0 45px rgba(255, 42, 109, 0.6); transform: scale(1.04); }
-        }
-
-        .gf-photo {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #fff;
-            transform: rotate(0deg);
-            display: block;
-        }
-
-        .heart-badge {
-            position: absolute;
-            font-size: 1.1rem;
-            filter: drop-shadow(0 0 5px rgba(255,255,255,0.8));
-            animation: floatBadge 2s infinite ease-in-out alternate;
-        }
-        .badge-1 { top: -6px; right: -4px; animation-delay: 0s; }
-        .badge-2 { bottom: -2px; left: -6px; animation-delay: 0.7s; }
-        .badge-3 { top: -6px; left: -4px; animation-delay: 1.4s; }
-
-        @keyframes floatBadge {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-5px) scale(1.2); }
-        }
-
-        .gf-name {
-            margin-top: 6px;
-            font-size: 1.25rem;
-            font-weight: 900;
-            letter-spacing: 3px;
-            background: linear-gradient(90deg, #ff2a6d, #ffb703, #05d9e8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 15px rgba(255, 42, 109, 0.8);
-            font-family: 'Segoe UI', sans-serif;
-        }
-
-        .screen {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            transform: scale(0.9);
-            z-index: 10;
-            padding: 20px;
-            padding-top: 120px;
+            overflow-x: hidden;
+            position: relative;
+            color: #4a4a4a;
         }
 
-        .screen.active {
-            opacity: 1;
-            visibility: visible;
-            transform: scale(1);
-            z-index: 20;
+        /* شناور شدن قلب‌ها در پس‌زمینه */
+        .heart-bg {
+            position: fixed;
+            top: -10vh;
+            font-size: 1.5rem;
+            animation: fall 6s linear infinite;
+            z-index: 0;
+            opacity: 0.6;
+            pointer-events: none;
         }
 
-        .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(35px);
-            -webkit-backdrop-filter: blur(35px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 28px;
-            padding: 24px 20px;
+        @keyframes fall {
+            to {
+                transform: translateY(115vh) rotate(360deg);
+            }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 650px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 30px 20px;
+            box-shadow: 0 15px 35px rgba(255, 154, 162, 0.25);
             text-align: center;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.9), 0 0 35px rgba(255, 42, 109, 0.25);
-            width: 100%;
-            max-width: 390px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            z-index: 10;
             position: relative;
+            margin: 20px 0;
         }
 
-        .badge-romantic {
-            background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple));
-            color: #fff;
-            font-size: 0.75rem;
-            padding: 5px 14px;
-            border-radius: 20px;
-            display: inline-block;
-            margin-bottom: 12px;
-            box-shadow: 0 0 15px rgba(255, 42, 109, 0.5);
-            font-weight: bold;
+        h1 {
+            color: #ff4b72;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(255, 75, 114, 0.15);
         }
 
-        .step-indicator {
-            position: absolute;
-            top: 15px; right: 20px;
-            font-size: 0.75rem;
-            color: var(--accent-cyan);
-            font-weight: bold;
-        }
-
-        h2 {
-            color: #fff;
-            font-size: 1.3rem;
-            margin-top: 5px;
-            margin-bottom: 10px;
-            font-weight: 700;
-        }
-
-        p {
-            color: #cbd5e1;
-            font-size: 0.9rem;
+        p.subtitle {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 25px;
             line-height: 1.6;
-            margin-bottom: 18px;
         }
 
-        .btn {
-            background: linear-gradient(135deg, var(--accent-pink), #ff758c);
+        .btn-start {
+            background: linear-gradient(45deg, #ff6b8b, #ff8e9e);
+            color: white;
             border: none;
-            color: #fff;
             padding: 14px 28px;
-            font-size: 0.98rem;
-            border-radius: 16px;
+            font-size: 1.1rem;
+            border-radius: 50px;
             cursor: pointer;
-            box-shadow: 0 8px 25px rgba(255, 42, 109, 0.4);
-            transition: all 0.25s ease;
-            font-family: inherit;
+            box-shadow: 0 8px 20px rgba(255, 107, 139, 0.35);
+            transition: all 0.3s ease;
             font-weight: bold;
-            width: 100%;
-            margin-top: 10px;
         }
 
-        .btn:active { transform: scale(0.95); }
-
-        select {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #fff;
-            padding: 12px;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            outline: none;
-            font-family: inherit;
-            margin: 4px;
-            width: 45%;
+        .btn-start:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(255, 107, 139, 0.45);
         }
 
-        .heart-game-box {
-            width: 100%;
-            height: 160px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 2px dashed rgba(255, 42, 109, 0.4);
-            border-radius: 20px;
-            position: relative;
-            overflow: hidden;
-            margin: 12px 0;
-            cursor: pointer;
-        }
-
-        .floating-heart-target {
-            position: absolute;
-            font-size: 2rem;
-            cursor: pointer;
-            animation: floatHeart 2.5s infinite ease-in-out alternate;
-            filter: drop-shadow(0 0 10px var(--accent-pink));
-        }
-
-        @keyframes floatHeart {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-15px) scale(1.15); }
-        }
-
-        .slider-group {
-            margin: 14px 0;
+        .reasons-list {
+            display: none;
+            margin-top: 25px;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-left: 5px;
+            padding-right: 5px;
             text-align: right;
         }
 
-        .slider-group label {
-            display: block;
-            font-size: 0.82rem;
-            color: #cbd5e1;
-            margin-bottom: 5px;
+        .reasons-list::-webkit-scrollbar {
+            width: 6px;
         }
 
-        input[type=range] {
-            width: 100%;
-            accent-color: var(--accent-pink);
-            cursor: pointer;
+        .reasons-list::-webkit-scrollbar-thumb {
+            background: #ffb3c1;
+            border-radius: 10px;
         }
 
-        .memory-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin: 12px 0;
-        }
-
-        .memory-card {
-            aspect-ratio: 1;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 12px;
+        .reason-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            border-right: 5px solid #ff6b8b;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
             display: flex;
-            justify-content: center;
             align-items: center;
-            font-size: 1.5rem;
-            cursor: pointer;
-            transition: transform 0.3s, background 0.3s;
-        }
-
-        .memory-card.flipped {
-            background: rgba(5, 217, 232, 0.25);
-            border-color: var(--accent-cyan);
-        }
-
-        .memory-card.matched {
-            background: rgba(255, 42, 109, 0.35);
-            border-color: var(--accent-pink);
-            cursor: default;
-        }
-
-        .wheel-container {
-            position: relative;
-            width: 200px; height: 200px;
-            margin: 10px auto;
-        }
-
-        canvas#wheelCanvas {
-            width: 100%; height: 100%;
-            border-radius: 50%;
-            box-shadow: 0 0 25px rgba(0,0,0,0.6);
-        }
-
-        .wheel-pointer {
-            position: absolute;
-            top: -12px; left: 50%;
-            transform: translateX(-50%);
-            font-size: 1.6rem;
-            z-index: 30;
-            filter: drop-shadow(0 2px 5px #000);
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.88);
-            backdrop-filter: blur(18px);
-            z-index: 500;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .modal-content {
-            background: rgba(18, 22, 41, 0.95);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            color: #f1f5f9;
-            padding: 28px;
-            border-radius: 26px;
-            max-width: 420px;
-            width: 100%;
-            max-height: 85vh;
-            overflow-y: auto;
-            position: relative;
-            text-align: justify;
-            line-height: 1.8;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 30px rgba(255,42,109,0.3);
-        }
-
-        .choice-box {
-            margin-top: 25px;
-            padding-top: 15px;
-            border-top: 1px dashed rgba(255,255,255,0.2);
-            text-align: center;
-            position: relative;
-            min-height: 130px;
-        }
-
-        .choice-box h3 {
-            color: var(--accent-gold);
-            font-size: 1.1rem;
-            margin-bottom: 15px;
-        }
-
-        .btn-yes {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #fff;
-            padding: 10px 25px;
-            border-radius: 12px;
-            font-weight: bold;
-            border: none;
-            cursor: pointer;
-            position: absolute;
-            left: 15%;
-            transition: left 0.15s ease, top 0.15s ease;
-            z-index: 100;
-        }
-
-        .btn-no {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
-            color: #fff;
-            padding: 10px 25px;
-            border-radius: 12px;
-            font-weight: bold;
-            border: none;
-            cursor: pointer;
-            position: absolute;
-            right: 15%;
-            top: 50px;
-        }
-
-        #galaxyOverlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #000;
-            z-index: 1000;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            padding: 25px 20px;
-        }
-
-        canvas#galaxyCanvas {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 1;
-        }
-
-        .galaxy-ui-top {
-            position: relative;
-            z-index: 10;
-            text-align: center;
-            color: #fff;
-            text-shadow: 0 0 20px var(--accent-pink), 0 0 40px var(--accent-pink);
-            font-size: 1.8rem;
-            font-weight: 800;
-            animation: glowText 2s infinite alternate;
-        }
-
-        .galaxy-ui-bottom {
-            position: relative;
-            z-index: 10;
-            text-align: center;
-            color: #f1f5f9;
-            background: rgba(10, 12, 26, 0.65);
-            backdrop-filter: blur(15px);
-            padding: 18px 25px;
-            border-radius: 22px;
-            border: 1px solid rgba(255,255,255,0.2);
+            gap: 12px;
+            animation: fadeIn 0.5s ease forwards;
             font-size: 0.95rem;
-            max-width: 90%;
-            line-height: 1.7;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            cursor: pointer;
-            transition: transform 0.2s;
+            line-height: 1.5;
+            color: #333;
         }
 
-        .galaxy-ui-bottom:active { transform: scale(0.98); }
+        .reason-num {
+            background: #ffe6eb;
+            color: #ff4b72;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
 
-        @keyframes glowText {
-            0% { transform: scale(1); text-shadow: 0 0 15px var(--accent-pink); }
-            100% { transform: scale(1.06); text-shadow: 0 0 35px var(--accent-cyan), 0 0 50px var(--accent-pink); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .music-control {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 100;
         }
     </style>
 </head>
-<body onclick="startAudioOnInteraction()" ontouchstart="startAudioOnInteraction()">
+<body>
 
-    <!-- Reliable Romantic Background Music Track -->
-    <audio id="bgMusic" loop preload="auto">
-        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
-    </audio>
+    <audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3"></audio>
 
-    <!-- Floating Audio Control Button -->
-    <div class="music-btn" id="musicToggleBtn" onclick="toggleMusic(event)">
-        <span id="musicIcon">🎵</span> <span id="musicStatusText">موزیک رومانتیک: روشن</span>
+    <div class="music-control" id="musicBadge" style="display:none;">
+        🎵 در حال پخش موزیک...
     </div>
 
-    <canvas id="bgCanvas"></canvas>
+    <div class="container">
+        <h1>آلما کوچولوی من... ❤️</h1>
+        <p class="subtitle">شاید فرسنگ‌ها از هم دور باشیم و هنوز از نزدیک دستاتو نگرفته باشم، اما قلبم هر روز بهت نزدیک‌تر می‌شه... روی دکمه زیر بزن تا بفهمی چرا انقدر عاشقتم!</p>
+        
+        <button class="btn-start" onclick="showReasons()">کلیک کن تا ۵۰ تا دلیلشو ببینی ✨</button>
 
-    <!-- Top Persistent Photo Header -->
-    <div id="gf-avatar-container" class="gf-avatar-wrapper">
-        <div class="heart-frame">
-            <span class="heart-badge badge-1">💖</span>
-            <span class="heart-badge badge-2">✨</span>
-            <span class="heart-badge badge-3">🎀</span>
-            <img src="https://uploadkon.ir/uploads/42c320_26IMG-20260726-135403-407.jpg" alt="Alma" class="gf-photo">
-        </div>
-        <div class="gf-name">✨ Alma ✨</div>
-    </div>
-
-    <!-- STEP 1: VIP Verification -->
-    <div id="step-1" class="screen active">
-        <div class="card">
-            <span class="badge-romantic">💖 ورود اختصاصی عشقم</span>
-            <div class="step-indicator">۱ / ۵</div>
-            <h2>احراز هویت قلب من 🔒</h2>
-            <p>برای ورود به دنیای اختصاصی خودمون، تاریخ شروع قشنگ‌ترین روز زندگیمون رو وارد کن:</p>
-            <div>
-                <select id="daySelect"></select>
-                <select id="monthSelect">
-                    <option value="فروردین">فروردین</option>
-                    <option value="اردیبهشت">اردیبهشت</option>
-                    <option value="خرداد">خرداد</option>
-                    <option value="تیر">تیر</option>
-                    <option value="مرداد">مرداد</option>
-                    <option value="شهریور">شهریور</option>
-                    <option value="مهر">مهر</option>
-                    <option value="آبان">آبان</option>
-                    <option value="آذر">آذر</option>
-                    <option value="دی">دی</option>
-                    <option value="بهمن">بهمن</option>
-                    <option value="اسفند">اسفند</option>
-                </select>
-            </div>
-            <button class="btn" onclick="verifyStep1()">تأیید و ورود به قلبت 😎✨</button>
-            <p id="err-1" style="color:#ff2a6d; display:none; margin-top:12px; font-size:0.85rem; font-weight:bold;">
-                🚨 مگه میشه تاریخ آشناییمون یادت بره دختر قشنگم 💔😔؟! دوباره بزن 💔
-            </p>
-        </div>
-    </div>
-
-    <!-- STEP 2: Heart Catch Game -->
-    <div id="step-2" class="screen">
-        <div class="card">
-            <span class="badge-romantic">💖 چالش شکار قلب‌های من</span>
-            <div class="step-indicator">۲ / ۵</div>
-            <h2>قلب‌های شناور رو لمس کن! 🎯</h2>
-            <p id="heartGameSubtext">باید ۵ تا قلبِ عشقمون رو شکار کنی تا بریم مرحله بعد:</p>
-            
-            <div class="heart-game-box" id="heartContainer" onclick="spawnHeartTarget(event)"></div>
-
-            <div id="heartScore" style="color:var(--accent-gold); font-weight:bold; font-size:1.1rem; margin-bottom:10px;">امتیاز: ۰ / ۵</div>
-            <button class="btn" id="nextHeartBtn" style="display:none;" onclick="goToStep(3)">آفرین عشقم! مرحله بعد 🚀</button>
-        </div>
-    </div>
-
-    <!-- STEP 3: Mood Calibrator -->
-    <div id="step-3" class="screen">
-        <div class="card">
-            <span class="badge-romantic">🎛️ بهینه‌سازی پارامترهای عشق</span>
-            <div class="step-indicator">۳ / ۵</div>
-            <h2>کالیبراسیون اخلاق و عشقمون</h2>
-            <p>مقادیر زیر رو روی تنظیمات دلخواهت بگذار:</p>
-
-            <div class="slider-group">
-                <label>درجه لوس شدن و ناز کردن (٪)</label>
-                <input type="range" min="0" max="100" value="80" oninput="updateSlider1(this.value)">
-                <span id="s1-val" style="font-size:0.8rem; color:var(--accent-pink);">۸۰٪ (مجاز تا بی‌نهایت!)</span>
-            </div>
-
-            <div class="slider-group">
-                <label>حق با شما بودن در تمام بحث‌ها (٪)</label>
-                <input type="range" min="0" max="100" value="100" oninput="updateSlider2(this.value)">
-                <span id="s2-val" style="font-size:0.8rem; color:var(--accent-cyan);">۱۰۰٪ (همیشه حق با شماست!)</span>
-            </div>
-
-            <div class="slider-group">
-                <label>میزان دلتنگی من وقتی نیستی</label>
-                <input type="range" min="0" max="100" value="95" oninput="updateSlider3(this.value)">
-                <span id="s3-val" style="font-size:0.8rem; color:var(--accent-gold);">۹۵٪</span>
-            </div>
-
-            <button class="btn" onclick="goToStep(4)">ثبت تنظیمات و بازی بعدی 🚀</button>
-        </div>
-    </div>
-
-    <!-- STEP 4: Memory Match Game -->
-    <div id="step-4" class="screen">
-        <div class="card">
-            <span class="badge-romantic">🃏 بازی و سرگرمی دونفره</span>
-            <div class="step-indicator">۴ / ۵</div>
-            <h2>تست حافظه عشقولانه</h2>
-            <p>کارت‌های جفت رو پیدا کن تا قفل مرحله نهایی باز بشه:</p>
-
-            <div class="memory-grid" id="memoryGrid"></div>
-
-            <button class="btn" id="memoryNextBtn" style="display:none;" onclick="goToStep(5)">مرحله نهایی: گردونه شانس 🎰</button>
-        </div>
-    </div>
-
-    <!-- STEP 5: Wheel of Fortune -->
-    <div id="step-5" class="screen">
-        <div class="card">
-            <span class="badge-romantic">🎁 جایزه‌های ویژه فقط برای تو</span>
-            <div class="step-indicator">۵ / ۵</div>
-            <h2>گردونه شانس دونفره 🎰</h2>
-            <p>دکمه چرخش رو بزن تا جایزه امروزت مشخص بشه!</p>
-
-            <div class="wheel-container">
-                <div class="wheel-pointer">🔻</div>
-                <canvas id="wheelCanvas" width="200" height="200"></canvas>
-            </div>
-
-            <button class="btn" id="spinBtn" onclick="spinWheel()">بچرخون! 🎡</button>
-            <p id="wheelResult" style="color:var(--accent-gold); font-weight:bold; margin-top:10px; display:none;"></p>
-            <button class="btn" id="finalRewardBtn" style="display:none; background:linear-gradient(135deg, var(--accent-pink), var(--accent-purple));" onclick="showFinalModal()">مشاهده نامه عاشقانه 💌</button>
-        </div>
-    </div>
-
-    <!-- FINAL MODAL: Letter -->
-    <div id="finalModal" class="modal">
-        <div class="modal-content">
-            <h2 style="text-align:center; color:var(--accent-pink);">عاشقتم دیوونه‌وار ❤️</h2>
-            <h3 style="text-align:center; color:var(--accent-cyan);">دختر قشنگ و دوست‌داشتنی 💗</h3>
-            <p>سلام بچهههههه این چیز رو ساختم که اگه یکم هم شده خوشحالت کنم و یه لبخند گوگولی روی لبت بیارم این فقط یه بهونه بود که بهت بگم چقدرررر عاشقتم عزیزم میمیرم برای خوشحال کردنت خیلی دوست دارم عزیزم 🫶🏻 ❤️ 🥹</p>
-
-            <div class="choice-box">
-                <h3>خوشت اومد عزیزم؟ ✨</h3>
-                <button class="btn-yes" id="btnYes" 
-                        onmouseenter="fleeYesBtn(event)" 
-                        ontouchstart="fleeYesBtn(event)" 
-                        onmousemove="fleeYesBtn(event)" 
-                        onclick="fleeYesBtn(event)">آره 😍</button>
-                
-                <button class="btn-no" onclick="handleNoBtn()">نه 😜</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- HIGH DEFINITION CINEMA GALAXY SCENE -->
-    <div id="galaxyOverlay">
-        <canvas id="galaxyCanvas"></canvas>
-        <div class="galaxy-ui-top">من دورت بگردم عزیزم 🌙💖✨</div>
-        <div class="galaxy-ui-bottom" onclick="nextRomanticQuote()">
-            <span id="romanticQuoteText">تو کل این کهکشان بزرگ با تمام ستاره‌هاش، فقط تویی که ماه منی... ❤️</span>
-            <br><small style="color:var(--accent-gold); font-size:0.75rem;">(برای پیام جدید روی من لمس کن 👆 + رو صفحه لمس کن تا آتیش‌بازی قلبی ببینی! 🎆)</small>
-        </div>
+        <div class="reasons-list" id="reasonsContainer"></div>
     </div>
 
     <script>
-        // Automatic Low Volume Romantic Background Music Setup
-        const bgMusic = document.getElementById('bgMusic');
-        bgMusic.volume = 0.25; // Soft and romantic volume
+        const reasons = [
+            "لحن قشنگ و مهربون ویس‌هات که کل روزمو می‌سازه 🎙️",
+            "استیکرهای گوگولی که موقع خجالت کشیدن می‌فرستی 🙈",
+            "حتی وقتی آنلاینی و دیر جواب می‌دی بازم دلم برات پر می‌کشه 💭",
 
-        let hasInteracted = false;
-
-        function startAudioOnInteraction() {
-            if (!hasInteracted) {
-                hasInteracted = true;
-                bgMusic.play().then(() => {
-                    document.getElementById('musicStatusText').innerText = "موزیک رومانتیک: روشن";
-                }).catch(e => {
-                    console.log("Audio waiting for explicit toggle click.");
-                });
-            }
-        }
-
-        function toggleMusic(e) {
-            if (e) e.stopPropagation();
-            if (bgMusic.paused) {
-                bgMusic.play();
-                document.getElementById('musicIcon').innerText = "🎵";
-                document.getElementById('musicStatusText').innerText = "موزیک رومانتیک: روشن";
-            } else {
-                bgMusic.pause();
-                document.getElementById('musicIcon').innerText = "🔇";
-                document.getElementById('musicStatusText').innerText = "موزیک رومانتیک: خاموش";
-            }
-        }
-
-        // High Quality Sound Effects Synthesizer
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
-
-        function ensureAudio() {
-            if (!audioCtx) audioCtx = new AudioCtx();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-        }
-
-        function playSound(type) {
-            ensureAudio();
-            startAudioOnInteraction();
-            let osc = audioCtx.createOscillator();
-            let gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-
-            if (type === 'pop') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.08);
-                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.08);
-            } else if (type === 'win') {
-                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
-                    let o = audioCtx.createOscillator();
-                    let g = audioCtx.createGain();
-                    o.type = 'sine';
-                    o.connect(g); g.connect(audioCtx.destination);
-                    o.frequency.value = f;
-                    g.gain.setValueAtTime(0.08, audioCtx.currentTime + i * 0.1);
-                    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.1 + 0.3);
-                    o.start(audioCtx.currentTime + i * 0.1);
-                    o.stop(audioCtx.currentTime + i * 0.1 + 0.3);
-                });
-            } else if (type === 'err') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-                osc.frequency.linearRampToValueAtTime(160, audioCtx.currentTime + 0.2);
-                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
-            } else if (type === 'flee') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-            }
-        }
-
-        // Screen Navigation
-        function goToStep(stepNum) {
-            playSound('pop');
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(`step-${stepNum}`).classList.add('active');
-            if (stepNum === 2) startHeartGame();
-            if (stepNum === 4) initMemoryGame();
-            if (stepNum === 5) drawWheel();
-        }
-
-        // Step 1 Verification
-        const daySelect = document.getElementById('daySelect');
-        for (let i = 1; i <= 31; i++) {
-            let opt = document.createElement('option');
-            opt.value = i; opt.textContent = i;
-            daySelect.appendChild(opt);
-        }
-
-        function verifyStep1() {
-            const d = daySelect.value;
-            const m = document.getElementById('monthSelect').value;
-            if (d === "21" && m === "اردیبهشت") {
-                playSound('win');
-                goToStep(2);
-            } else {
-                playSound('err');
-                document.getElementById('err-1').style.display = 'block';
-            }
-        }
-
-        // Step 2: Heart Catch Game Mechanics
-        let heartScoreCount = 0;
-
-        function startHeartGame() {
-            heartScoreCount = 0;
-            document.getElementById('heartScore').innerText = 'امتیاز: ۰ / ۵';
-            document.getElementById('nextHeartBtn').style.display = 'none';
-            spawnHeartTarget();
-        }
-
-        function spawnHeartTarget() {
-            const container = document.getElementById('heartContainer');
-            container.innerHTML = '';
-            if (heartScoreCount >= 5) return;
-
-            const heart = document.createElement('div');
-            heart.className = 'floating-heart-target';
-            heart.innerText = ['💖', '💕', '💗', '❤️', '💌'][Math.floor(Math.random() * 5)];
+            "وقتی از اتفاقات روزمره‌ت برام ویس‌های طولانی می‌فرستی 🎧",
+            "حس امنیت عجیبی که با کلمه‌هات بهم می‌دی 🛡️",
+            "لحظه‌ای که می‌بینم داری تایپ می‌کنی و منتظر پیامتم ⏳",
+            "مهربونیِ بی‌حد و مرزت توی تک‌تک جمله‌هات 🌸",
+            "عکس‌هایی که بی‌مقدمه از روزت و خودت برام می‌فرستی 📸",
+            "خنده‌ها و شیطنت‌های بامزه‌ت توی ویس‌ها 😂",
+            "وقتی با ذوق درباره رویات و آرزوهات برام حرف می‌زنی 🌟",
+            "حمایت‌هات وقتی بی‌حوصله‌ام یا روز بدی داشتم 🫂",
+            "ایموجی‌های خاصی که فقط خودت بلدی اونجوری استفاده کنی 💌",
+            "اینکه اولین و قشنگ‌ترین پیام هر روزم از طرف توئه ☀️",
+            "اینکه حتی از پشت صفحه گوشی هم می‌تونی حالمو خوب کنی 📱",
+            "صبر و حوصله بی‌نظیری که موقع حرف زدن باهام داری 🕊️",
+            "طرز فکر قشنگ و متفاوتت درباره همه‌چیز 🧠✨",
+            "وقتی یهویی بی‌مقدمه می‌نویسی «دلم برات تنگ شده» 🥺",
+            "صدای خندیدنت که صدها بار پشت سر هم گوشش می‌دم 🎶",
+            "وقتی با دقت به تمام حرفام و غرغرهام گوش می‌دی 💖",
+            "برنامه‌ریزی هامون برای روزی که بالاخره همدیگه‌رو می‌بینیم ✈️",
+            "اینکه چقدر خاصی و شبیه هیچکس دیگه‌ای نیستی 💎",
+            "چت کردن با تو که تنها کارِ تکرارینشدنی و شیرین دنیاست 🍭",
+            "وقتی نگرانم می‌شی و حواست به همه‌چیزم هست 🩺",
             
-            let x = Math.random() * (container.clientWidth - 50);
-            let y = Math.random() * (container.clientHeight - 50);
-            heart.style.left = x + 'px';
-            heart.style.top = y + 'px';
-
-            heart.onclick = (e) => {
-                e.stopPropagation();
-                playSound('pop');
-                heartScoreCount++;
-                document.getElementById('heartScore').innerText = `امتیاز: ${heartScoreCount} / ۵`;
-                
-                if (heartScoreCount >= 5) {
-                    playSound('win');
-                    container.innerHTML = '<div style="color:var(--accent-cyan); font-weight:bold; margin-top:60px;">🎉 فوق‌العاده بود! تمام قلب‌ها رو تصاحب کردی!</div>';
-                    document.getElementById('nextHeartBtn').style.display = 'block';
-                } else {
-                    spawnHeartTarget();
-                }
-            };
-
-            container.appendChild(heart);
-        }
-
-        // Step 3 Sliders
-        function updateSlider1(v) { document.getElementById('s1-val').innerText = v + '%'; }
-        function updateSlider2(v) { document.getElementById('s2-val').innerText = '۱۰۰٪ (تأیید شد، همیشه حق با شماست!)'; }
-        function updateSlider3(v) {
-            if (v > 90) document.getElementById('s3-val').innerText = '⚠️ خطا: میزان دلتنگی از بینهایت گذشت!';
-            else document.getElementById('s3-val').innerText = v + '%';
-        }
-
-        // Step 4 Memory Game
-        const icons = ['💘', '💋', '🥰', '🫂', '💘', '💋', '🥰', '🫂','🫀', '🎀', '💗', '😍', '🫀', '🎀', '💗', '😍'];
-        let flippedCards = [], matchedCount = 0;
-
-        function initMemoryGame() {
-            const grid = document.getElementById('memoryGrid');
-            grid.innerHTML = ''; flippedCards = []; matchedCount = 0;
-            let shuffled = [...icons].sort(() => Math.random() - 0.5);
-
-            shuffled.forEach((icon) => {
-                let card = document.createElement('div');
-                card.className = 'memory-card';
-                card.dataset.icon = icon;
-                card.onclick = () => flipCard(card);
-                grid.appendChild(card);
-            });
-        }
-
-        function flipCard(card) {
-            if (card.classList.contains('flipped') || card.classList.contains('matched') || flippedCards.length === 2) return;
-            playSound('pop');
-            card.classList.add('flipped');
-            card.innerText = card.dataset.icon;
-            flippedCards.push(card);
-
-            if (flippedCards.length === 2) {
-                if (flippedCards[0].dataset.icon === flippedCards[1].dataset.icon) {
-                    playSound('win');
-                    flippedCards[0].classList.add('matched');
-                    flippedCards[1].classList.add('matched');
-                    flippedCards = [];
-                    matchedCount += 2;
-                    if (matchedCount === icons.length) {
-                        document.getElementById('memoryNextBtn').style.display = 'block';
-                    }
-                } else {
-                    setTimeout(() => {
-                        flippedCards[0].classList.remove('flipped');
-                        flippedCards[1].classList.remove('flipped');
-                        flippedCards[0].innerText = ''; flippedCards[1].innerText = '';
-                        flippedCards = [];
-                    }, 800);
-                }
-            }
-        }
-
-        // Step 5 Wheel of Fortune
-        const segments = ["🍟 پیتزا و سیب‌زمینی", "💆‍♀️ ۱ ساعت ماساژ", "👑 ۵ بار دستور دادن", "🎬 انتخاب فیلم شب", "🏆 مالکیت ۱۰۰٪ قلب من"];
-        const colors = ['#ff2a6d', '#05d9e8', '#ffb703', '#7209b7', '#4cc9f0'];
-
-        function drawWheel() {
-            const canvas = document.getElementById('wheelCanvas');
-            const ctx = canvas.getContext('2d');
-            const arc = (Math.PI * 2) / segments.length;
-
-            for (let i = 0; i < segments.length; i++) {
-                ctx.beginPath();
-                ctx.fillStyle = colors[i];
-                ctx.moveTo(100, 100);
-                ctx.arc(100, 100, 100, i * arc, (i + 1) * arc);
-                ctx.fill();
-
-                ctx.save();
-                ctx.translate(100, 100);
-                ctx.rotate(i * arc + arc / 2);
-                ctx.fillStyle = "#fff";
-                ctx.font = "bold 9px Tahoma";
-                ctx.fillText(segments[i], 25, 4);
-                ctx.restore();
-            }
-        }
-
-        let isSpinning = false;
-        function spinWheel() {
-            if (isSpinning) return;
-            isSpinning = true;
-            playSound('pop');
-
-            const canvas = document.getElementById('wheelCanvas');
-            let rotation = 0;
-            let targetRotation = 1440 + Math.random() * 360; 
-            let start = null;
-
-            function animate(timestamp) {
-                if (!start) start = timestamp;
-                let progress = timestamp - start;
-                let easeOut = 1 - Math.pow(1 - Math.min(progress / 4000, 1), 3);
-                rotation = easeOut * targetRotation;
-                canvas.style.transform = `rotate(${rotation}deg)`;
-
-                if (progress < 4000) {
-                    requestAnimationFrame(animate);
-                } else {
-                    isSpinning = false;
-                    playSound('win');
-                    document.getElementById('wheelResult').innerText = "🎉 مبارکه! برنده جایزه: «مالکیت ۱۰۰٪ قلب من» شدی!";
-                    document.getElementById('wheelResult').style.display = 'block';
-                    document.getElementById('finalRewardBtn').style.display = 'block';
-                    document.getElementById('spinBtn').style.display = 'none';
-                }
-            }
-            requestAnimationFrame(animate);
-        }
-
-        function showFinalModal() {
-            playSound('pop');
-            document.getElementById('finalModal').style.display = 'flex';
-        }
-
-        function fleeYesBtn(e) {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            playSound('flee');
-
-            const btn = document.getElementById('btnYes');
-            const box = document.querySelector('.choice-box');
-            const rect = box.getBoundingClientRect();
-
-            let newX = Math.floor(Math.random() * (rect.width - 90));
-            let newY = Math.floor(Math.random() * (rect.height - 45));
-
-            btn.style.left = newX + 'px';
-            btn.style.top = newY + 'px';
-        }
-
-        function handleNoBtn() {
-            playSound('win');
-            alert("شوخی می‌کنی دیگه؟! 😂\nمعلومه که باید خوشت بیاد! مگه دست خودته که خوشت نیاد؟! 😜💖\nدورت بگردم، حالا بریم سراغ بخش اصلی... ✨");
-            triggerGalaxyScene();
-        }
-
-        // Full Interactive Galaxy Space Engine
-        function triggerGalaxyScene() {
-            document.getElementById('finalModal').style.display = 'none';
-            document.getElementById('gf-avatar-container').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('gf-avatar-container').style.display = 'none';
-            }, 500);
-
-            const overlay = document.getElementById('galaxyOverlay');
-            overlay.style.display = 'flex';
-            playSound('win');
-            
-            // NOTE: Music explicitly kept PLAYING here without stopping!
-            initCinemaGalaxyCanvas();
-        }
-
-        const romanticQuotes = [
-            "تو کل این کهکشان بزرگ با تمام ستاره‌هاش، فقط تویی که ماه منی... ❤️",
-            "هر جا رو که نگاه می‌کنم، فقط نور عشقت رو می‌بینم قشنگم ✨",
-            "آسمون قلبم فقط با وجود توئه که انقدر روشنه 💕",
-            "من تمام کهکشان رو گشتم، هیچ‌کس مثل تو پاک و زیبا نبود 🌸"
+            "حس لمس قلبت حتی از فاصله‌های خیلی دور 🌌",
+            "وقتی واسه‌م متن‌های طولانی و دلی می‌نویسی 📜",
+            "کل‌کل‌ها و شوخی‌های بامزه و اختصاصیمون 🤪",
+            "آرامشی که موقع خوندن «شبت بخیر»ت به وجودم میاد 💤",
+            "وقتی اسممو با پسوندها و لحن‌های قشنگ صدا می‌زنی 🔔",
+            "انرژی مثبتی که حتی توی پیام‌های متنیت موج می‌زنه ⚡",
+            "اینکه هر روز بهم یادآوری می‌کنی چقدر برات مهمم 🎀",
+            "وقتی از کوچک‌ترین جزئیات روزت برام تعریف می‌کنی 📝",
+            "لحظه‌هایی که همزمان به یک چیز فکر می‌کنیم و تایپش می‌کنیم 🔮",
+            "اینکه همیشه بهترین همدم، رفیق و همه‌چیزِ منی 🤝",
+            "وقتی عکس چیزهایی که دوست دارم رو برام پیدا می‌کنی و می‌فرستی 🎁",
+            "لحن جدی و گوگولیت وقتی داری نصیحتم می‌کنی 🤓",
+            "قلب پاک، مهربون و بی‌کینه‌ای که داری 🤍",
+            "اینکه هر روز که می‌گذره بیشتر از دیروز برام جذابی 🌹",
+            "وقتی توی ویس برام شعر یا اهنگ می‌خونی 🎤",
+            "حس خاص بودن وقتی تمام توجّهت فقط مال منه 👑",
+            "چشمای قشنگت توی عکس‌هایی که برام می‌فرستی 👀✨",
+            "اینکه کنار تو خودِ واقعی‌مم و نیازی به تظاهر نیست 🎭",
+            "وفاداری و حس اعتمادی که بهم می‌دی 🏰",
+            "لحظاتی که با هم همزمان یک فیلم یا موزیک رو گوش می‌دیم 🎬",
+            "ذوق کردنهات وقتی برات یه سوپرایز یا کد جدید می‌فرستم 💌",
+            "لبخندی که موقع دیدن اسمت روی صفحه گوشیم رو لبم میاد 🌾",
+            "تمام رویابافی‌های قشنگ دو نفره‌مون برای آینده 🏰",
+            "اینکه با اومدنت به زندگیم همه‌چیز قشنگ‌تر و رنگی‌تر شد 🌈",
+            "و از همه مهم‌تر... اینکه تو «آلما»ی منی و هیچکس تو دنیا جاتو نمی‌گیره! ❤️"
         ];
-        let quoteIndex = 0;
 
-        function nextRomanticQuote() {
-            playSound('pop');
-            quoteIndex = (quoteIndex + 1) % romanticQuotes.length;
-            document.getElementById('romanticQuoteText').innerText = romanticQuotes[quoteIndex];
+        function showReasons() {
+            const container = document.getElementById('reasonsContainer');
+            const btn = document.querySelector('.btn-start');
+            const music = document.getElementById('bgMusic');
+            const musicBadge = document.getElementById('musicBadge');
+
+            // پخش موزیک
+            music.play().catch(e => console.log("Music play blocked"));
+            musicBadge.style.display = 'flex';
+
+            btn.style.display = 'none';
+            container.style.display = 'block';
+
+            reasons.forEach((reason, index) => {
+                setTimeout(() => {
+                    const card = document.createElement('div');
+                    card.className = 'reason-card';
+                    card.innerHTML = `
+                        <div class="reason-num">${index + 1}</div>
+                        <div>${reason}</div>
+                    `;
+                    container.appendChild(card);
+                    container.scrollTop = container.scrollHeight;
+                }, index * 150); // افکت انیمیشنی ظاهر شدن تک تک موارد
+            });
         }
 
-        function initCinemaGalaxyCanvas() {
-            const canvas = document.getElementById('galaxyCanvas');
-            const ctx = canvas.getContext('2d');
-            let w = canvas.width = window.innerWidth;
-            let h = canvas.height = window.innerHeight;
+        // ایجاد انیمیشن باران قلب در پس‌زمینه
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = ['🌸', '💖', '✨', '💕', 'پرنسس'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+            document.body.appendChild(heart);
 
-            window.addEventListener('resize', () => {
-                w = canvas.width = window.innerWidth;
-                h = canvas.height = window.innerHeight;
-            });
-
-            const stars = Array.from({ length: 250 }, () => ({
-                x: (Math.random() - 0.5) * w * 2,
-                y: (Math.random() - 0.5) * h * 2,
-                z: Math.random() * w,
-                color: ['#fff', '#05d9e8', '#ff2a6d', '#ffb703'][Math.floor(Math.random() * 4)]
-            }));
-
-            const phrases = ["Alma", "I LOVE YOU", "دوستت دارم", "تک‌ستاره من", "عاشقتم Alma", "زندگیمی", "ماه من"];
-            const spaceTexts = Array.from({ length: 30 }, () => ({
-                text: phrases[Math.floor(Math.random() * phrases.length)],
-                x: (Math.random() - 0.5) * w * 1.8,
-                y: (Math.random() - 0.5) * h * 1.8,
-                z: Math.random() * w
-            }));
-
-            let fireworks = [];
-
-            canvas.addEventListener('click', (e) => {
-                playSound('pop');
-                createHeartFirework(e.clientX, e.clientY);
-            });
-
-            function createHeartFirework(targetX, targetY) {
-                for (let i = 0; i < 35; i++) {
-                    let angle = (Math.PI * 2 / 35) * i;
-                    let heartX = 16 * Math.pow(Math.sin(angle), 3);
-                    let heartY = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
-
-                    fireworks.push({
-                        x: targetX,
-                        y: targetY,
-                        vx: heartX * (Math.random() * 0.3 + 0.2),
-                        vy: heartY * (Math.random() * 0.3 + 0.2),
-                        alpha: 1,
-                        color: ['#ff2a6d', '#05d9e8', '#ffb703', '#ffffff'][Math.floor(Math.random() * 4)]
-                    });
-                }
-            }
-
-            let moonAngle = 0;
-
-            function render() {
-                let bgGrad = ctx.createRadialGradient(w / 2, h / 2, 50, w / 2, h / 2, w);
-                bgGrad.addColorStop(0, '#0c0824');
-                bgGrad.addColorStop(0.5, '#050611');
-                bgGrad.addColorStop(1, '#000000');
-                ctx.fillStyle = bgGrad;
-                ctx.fillRect(0, 0, w, h);
-
-                let cx = w / 2;
-                let cy = h / 2;
-
-                stars.forEach(s => {
-                    s.z -= 1.2;
-                    if (s.z <= 0) s.z = w;
-                    let k = 250 / s.z;
-                    let px = s.x * k + cx;
-                    let py = s.y * k + cy;
-
-                    if (px >= 0 && px < w && py >= 0 && py < h) {
-                        let size = Math.max(0.5, (1 - s.z / w) * 3);
-                        ctx.fillStyle = s.color;
-                        ctx.beginPath();
-                        ctx.arc(px, py, size, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                });
-
-                spaceTexts.forEach(t => {
-                    t.z -= 0.8;
-                    if (t.z <= 0) t.z = w;
-                    let k = 250 / t.z;
-                    let px = t.x * k + cx;
-                    let py = t.y * k + cy;
-
-                    if (px >= 0 && px < w && py >= 0 && py < h) {
-                        let alpha = (1 - t.z / w);
-                        ctx.fillStyle = `rgba(255, 42, 109, ${alpha})`;
-                        ctx.font = `bold ${Math.floor(13 * k * 0.08)}px Tahoma`;
-                        ctx.textAlign = "center";
-                        ctx.fillText(t.text, px, py);
-                    }
-                });
-
-                moonAngle += 0.012;
-                let moonX = cx + Math.cos(moonAngle) * 150;
-                let moonY = cy + Math.sin(moonAngle) * 45;
-                let moonRadius = 45;
-
-                let glow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, moonRadius + 35);
-                glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-                glow.addColorStop(0.3, "rgba(5, 217, 232, 0.45)");
-                glow.addColorStop(1, "rgba(0,0,0,0)");
-                ctx.fillStyle = glow;
-                ctx.beginPath();
-                ctx.arc(moonX, moonY, moonRadius + 35, 0, Math.PI * 2);
-                ctx.fill();
-
-                let moonGrad = ctx.createRadialGradient(moonX - 10, moonY - 10, 5, moonX, moonY, moonRadius);
-                moonGrad.addColorStop(0, "#ffffff");
-                moonGrad.addColorStop(0.7, "#cbd5e1");
-                moonGrad.addColorStop(1, "#475569");
-                ctx.fillStyle = moonGrad;
-                ctx.beginPath();
-                ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
-                ctx.fill();
-
-                fireworks.forEach((f, idx) => {
-                    f.x += f.vx;
-                    f.y += f.vy;
-                    f.alpha -= 0.015;
-
-                    if (f.alpha <= 0) {
-                        fireworks.splice(idx, 1);
-                    } else {
-                        ctx.fillStyle = f.color;
-                        ctx.globalAlpha = f.alpha;
-                        ctx.beginPath();
-                        ctx.arc(f.x, f.y, 2.5, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.globalAlpha = 1.0;
-                    }
-                });
-
-                requestAnimationFrame(render);
-            }
-            render();
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
         }
 
-        const bgCanvas = document.getElementById('bgCanvas');
-        const bgCtx = bgCanvas.getContext('2d');
-        let width = bgCanvas.width = window.innerWidth;
-        let height = bgCanvas.height = window.innerHeight;
-
-        window.addEventListener('resize', () => {
-            width = bgCanvas.width = window.innerWidth;
-            height = bgCanvas.height = window.innerHeight;
-        });
-
-        const particles = Array.from({ length: 40 }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            r: Math.random() * 2 + 1,
-            sy: Math.random() * 0.5 + 0.2,
-            opacity: Math.random() * 0.5 + 0.2
-        }));
-
-        function animateBg() {
-            bgCtx.clearRect(0, 0, width, height);
-            particles.forEach(p => {
-                p.y -= p.sy;
-                if (p.y < 0) p.y = height;
-                bgCtx.fillStyle = `rgba(5, 217, 232, ${p.opacity})`;
-                bgCtx.beginPath();
-                bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                bgCtx.fill();
-            });
-            requestAnimationFrame(animateBg);
-        }
-        animateBg();
+        setInterval(createHeart, 400);
     </script>
 </body>
 </html>
