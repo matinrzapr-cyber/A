@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>۵۰ دنیای عاشقانه آلما ❤️✨</title>
+    <title>موزیک ویدئوی اختصاصی برای آلما ❤️</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -15,390 +14,280 @@
             user-select: none;
         }
 
-        body {
-            min-height: 100vh;
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            color: #fff;
+        }
+
+        /* لایه اصلی ویدئو و سینما */
+        #viewport {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             overflow: hidden;
-            position: relative;
-            color: #fff;
-            transition: background 1s ease-in-out;
-            background: linear-gradient(135deg, #1e002e, #4a0080);
         }
 
-        /* حاوی ذرات معلق سفارشی */
+        /* پس‌زمینه زنده و متحرک سینمایی */
+        .scene-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-size: 200% 200%;
+            transition: background 1.8s ease-in-out, transform 2.5s ease-out;
+            z-index: 1;
+            transform: scale(1.05);
+        }
+
+        /* انیمیشن‌های حرکتی دوربین */
+        .cam-pan-up { transform: translateY(-40px) scale(1.1); }
+        .cam-pan-down { transform: translateY(40px) scale(1.1); }
+        .cam-zoom-in { transform: scale(1.25); }
+        .cam-zoom-out { transform: scale(1.02); }
+
+        /* عناصر تصویری صحنه‌ها */
+        .visual-element {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+            transition: all 2s ease;
+        }
+
+        /* ماه درخشان */
+        .moon {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, #fffdf0 0%, #ffeaa7 60%, transparent 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(255, 255, 255, 0.8), 0 0 120px rgba(255, 234, 167, 0.5);
+            top: 15%;
+            right: 15%;
+            opacity: 0;
+            transform: scale(0.5) translateY(50px);
+        }
+
+        .moon.active {
+            opacity: 0.95;
+            transform: scale(1) translateY(0);
+        }
+
+        /* موج‌های ساحل */
+        .waves {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 180px;
+            background: linear-gradient(0deg, rgba(255,255,255,0.2) 0%, transparent 100%);
+            border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+            opacity: 0;
+            transform: translateY(100px);
+        }
+
+        .waves.active {
+            opacity: 0.6;
+            animation: waveMotion 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes waveMotion {
+            0% { transform: translateY(20px) scaleY(0.9); }
+            100% { transform: translateY(0px) scaleY(1.1); }
+        }
+
+        /* ذرات شناور در هوا */
         #particlesContainer {
             position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             pointer-events: none;
-            z-index: 1;
+            z-index: 3;
             overflow: hidden;
         }
 
-        .floating-particle {
+        .particle {
             position: absolute;
-            bottom: -50px;
             font-size: 1.8rem;
-            animation: floatUp 6s linear infinite;
-            opacity: 0.7;
+            opacity: 0.8;
+            animation: floatParticle 6s linear infinite;
         }
 
-        @keyframes floatUp {
-            0% {
-                transform: translateY(0) rotate(0deg) scale(0.8);
-                opacity: 0;
-            }
-            20% { opacity: 0.8; }
-            80% { opacity: 0.8; }
-            100% {
-                transform: translateY(-110vh) rotate(360deg) scale(1.2);
-                opacity: 0;
-            }
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.9; }
+            80% { opacity: 0.9; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
         }
 
-        /* کارت شیشه‌ای اصلی */
-        .card {
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 32px;
-            padding: 35px 25px;
-            width: 90%;
-            max-width: 500px;
+        /* صفحه پوستر اولیه قبل از شروع فیلم */
+        #introScreen {
+            position: absolute;
+            z-index: 100;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1a0b2e 0%, #050014 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             text-align: center;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-            z-index: 10;
-            position: relative;
-            animation: floatCard 4s ease-in-out infinite alternate;
+            padding: 30px;
         }
 
-        @keyframes floatCard {
-            0% { transform: translateY(0px); }
-            100% { transform: translateY(-10px); }
-        }
-
-        /* صفحه شروع */
-        .start-screen h1 {
-            font-size: 1.9rem;
+        #introScreen h1 {
+            font-size: 2.2rem;
             margin-bottom: 15px;
-            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            background: linear-gradient(45deg, #ff75a0, #f7d794);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 117, 160, 0.4);
         }
 
-        .start-screen p {
-            font-size: 1rem;
-            color: #f1f5f9;
-            line-height: 1.8;
-            margin-bottom: 25px;
-        }
-
-        .btn-start {
-            background: linear-gradient(45deg, #ff4b72, #ff75a0);
-            color: white;
-            border: none;
-            padding: 15px 35px;
+        #introScreen p {
             font-size: 1.1rem;
+            color: #dcdde1;
+            max-width: 450px;
+            line-height: 1.9;
+            margin-bottom: 35px;
+        }
+
+        .btn-play-movie {
+            background: linear-gradient(45deg, #ff4b72, #ff75a0);
+            color: #fff;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.2rem;
             font-weight: bold;
             border-radius: 50px;
             cursor: pointer;
-            box-shadow: 0 10px 25px rgba(255, 75, 114, 0.5);
+            box-shadow: 0 10px 30px rgba(255, 75, 114, 0.6);
             transition: all 0.3s ease;
-        }
-
-        .btn-start:hover {
-            transform: scale(1.05);
-            box-shadow: 0 12px 30px rgba(255, 75, 114, 0.7);
-        }
-
-        /* بخش اسلایدر ۵۰ فضا */
-        #journeyContent {
-            display: none;
-        }
-
-        .environment-badge {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.22);
-            padding: 8px 18px;
-            border-radius: 25px;
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            font-weight: bold;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-        }
-
-        .reason-number {
-            font-size: 0.95rem;
-            color: rgba(255, 255, 255, 0.8);
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .reason-text {
-            font-size: 1.2rem;
-            line-height: 1.8;
-            min-height: 110px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            margin-bottom: 25px;
+            gap: 10px;
+        }
+
+        .btn-play-movie:hover {
+            transform: scale(1.08);
+            box-shadow: 0 15px 40px rgba(255, 75, 114, 0.8);
+        }
+
+        /* زیرنویس و کپشن سینمایی (متن‌ها) */
+        .caption-container {
+            position: absolute;
+            bottom: 12%;
+            width: 90%;
+            max-width: 650px;
+            text-align: center;
+            z-index: 10;
+            padding: 25px 30px;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .caption-text {
+            font-size: 1.35rem;
+            line-height: 2;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
             font-weight: 500;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-            animation: textFadeIn 0.5s ease;
         }
 
-        @keyframes textFadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* دکمه‌های پیمایش */
-        .nav-buttons {
+        /* دکمه‌های کنترل ویدئو در بالای صفحه */
+        .video-controls {
+            position: absolute;
+            top: 25px;
+            left: 20px;
+            right: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 1s ease;
         }
 
-        .btn-nav {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white;
-            padding: 12px 20px;
-            border-radius: 30px;
-            font-size: 0.95rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            flex: 1;
-        }
-
-        .btn-nav:hover {
-            background: rgba(255, 255, 255, 0.35);
-        }
-
-        .btn-next {
-            background: linear-gradient(45deg, #ff4b72, #ff75a0);
-            border: none;
-            box-shadow: 0 5px 18px rgba(255, 75, 114, 0.4);
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.18);
-            border-radius: 10px;
-            margin-top: 22px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: #ffffff;
-            width: 2%;
-            transition: width 0.4s ease;
-            border-radius: 10px;
-            box-shadow: 0 0 10px #fff;
-        }
-
-        /* کنترل موزیک */
-        .music-control {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            background: rgba(0, 0, 0, 0.4);
+        .btn-ctrl {
+            background: rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 8px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 10px 20px;
             border-radius: 30px;
-            font-size: 0.8rem;
+            font-size: 0.9rem;
             cursor: pointer;
-            z-index: 100;
             display: flex;
             align-items: center;
             gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .btn-ctrl:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* افکت سیاهی بین صحنه‌ها (فیلم سینمایی) */
+        #cinematicFade {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.7s ease;
         }
     </style>
 </head>
 <body>
 
-    <div id="particlesContainer"></div>
-
     <audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/11/06/audio_c3e23249eb.mp3?filename=romantic-love-song-125018.mp3"></audio>
 
-    <div class="music-control" onclick="toggleMusic()">
-        🎵 <span id="musicStatus">پخش موزیک</span>
-    </div>
+    <div id="viewport">
+        <div id="cinematicFade"></div>
 
-    <div class="card" id="startCard">
-        <div class="start-screen">
-            <h1>سفر به ۵۰ دنیای آلما ❤️✨</h1>
-            <p>آماده‌ای ۵۰ فضای متفاوت و جذاب رو ببینی که توی هرکدامشون یک دلیل عاشقیم رو برات نوشتم؟<br>آماده شو و شروع رو بزن... 🚀</p>
-            <button class="btn-start" onclick="startJourney()">ورود به دنیای اول 🌸</button>
-        </div>
-    </div>
+        <div class="scene-bg" id="sceneBg"></div>
 
-    <div class="card" id="journeyContent">
-        <div class="environment-badge" id="envBadge">🎙️ دنیای ۱: استودیو ویس‌های طلایی</div>
-        <div class="reason-number" id="reasonNum">دلیل ۱ از ۵۰</div>
-        <div class="reason-text" id="reasonText">در حال بارگذاری...</div>
+        <div class="moon visual-element" id="moonElement"></div>
+        <div class="waves visual-element" id="wavesElement"></div>
+        <div id="particlesContainer"></div>
 
-        <div class="nav-buttons">
-            <button class="btn-nav" id="btnPrev" onclick="prevReason()" style="opacity: 0.4;" disabled>قبلی ⬅️</button>
-            <button class="btn-nav btn-next" onclick="nextReason()">دلیل بعدی ➔</button>
+        <div class="video-controls" id="videoControls">
+            <button class="btn-ctrl" onclick="togglePause()"><span id="pauseIcon">⏸️</span> <span id="pauseText">توقف فیلم</span></button>
+            <button class="btn-ctrl" onclick="nextScene()">صحنه بعدی ➔</button>
         </div>
 
-        <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
+        <div id="introScreen">
+            <h1>موزیک ویدئوی رویایی آلما ❤️</h1>
+            <p>این یک سفر سینمایی در ۵۰ صحنه عاشقانه است...<br>از ساحل دریا تا پشت ماه و میان ستاره‌ها.<br>هندزفری بگذار و فیلم اختصاصیت رو تماشا کن ✨</p>
+            <button class="btn-play-movie" onclick="startMovie()">
+                پخش فیلم عاشقانه 🎬
+            </button>
+        </div>
+
+        <div class="caption-container" id="captionBox" style="display: none;">
+            <div class="caption-text" id="captionText"></div>
         </div>
     </div>
 
     <script>
         let currentIndex = 0;
+        let isPlaying = true;
+        let timer = null;
 
-        // ۵۰ دلیل با ۵0 فضای منحصربه‌فرد (تم رنگی، نشان اختصاصی و ذرات متحرک مرتبط)
-        const items = [
-            { text: "لحن قشنگ و مهربون ویس‌هات که کل روزمو می‌سازه 🎙️", badge: "🎙️ دنیای ۱: استودیو ویس‌های جادویی", bg: "linear-gradient(135deg, #1e002e, #4a0080, #ff007f)", particle: "🎙️" },
-            { text: "استیکرهای گوگولی که موقع خجالت کشیدن می‌فرستی 🙈", badge: "🙈 دنیای ۲: قصر خجالت‌های شیرین", bg: "linear-gradient(135deg, #ff9a9e, #fecfef, #feada6)", particle: "🙈" },
-            { text: "حتی وقتی دیر جواب می‌دی بازم ذوق دیدن اسمت رو دارم 💭", badge: "💭 دنیای ۳: آسمان حباب‌های منتظر", bg: "linear-gradient(135deg, #093028, #237a57, #11998e)", particle: "💭" },
-            { text: "تا دیروقت بیدار موندنامون توی چت و حرف زدن از همه‌چی 🌙", badge: "🌙 دنیای ۴: کهکشان چت‌های ۲ بامداد", bg: "linear-gradient(135deg, #020024, #090979, #00d4ff)", particle: "🌙" },
-            { text: "وقتی از اتفاقات ساده روزمره‌ت برام ویس‌های طولانی می‌فرستی 🎧", badge: "🎧 دنیای ۵: رادیوی اختصاصی آلما", bg: "linear-gradient(135deg, #2b1055, #7597de, #b19ffb)", particle: "🎧" },
-            { text: "حس امنیت عجیبی که با کلمه‌هات بهم می‌دی 🛡️", badge: "🛡️ دنیای ۶: دژ محکم آرامش", bg: "linear-gradient(135deg, #05386b, #379683, #8ee4af)", particle: "🛡️" },
-            { text: "لحظه‌ای که می‌بینم داری تایپ می‌کنی و منتظر پیامتم ⏳", badge: "⏳ دنیای ۷: ساعت شنی انتظار شیرین", bg: "linear-gradient(135deg, #200122, #6f0000, #ff416c)", particle: "⏳" },
-            { text: "مهربونیِ بی‌حد و مرزت توی تک‌تک جمله‌هات 🌸", badge: "🌸 دنیای ۸: باغ بهار بی‌انتها", bg: "linear-gradient(135deg, #ff758c, #ff7eb3, #ffb199)", particle: "🌸" },
-            { text: "عکس‌هایی که بی‌مقدمه از روزت برام می‌فرستی 📸", badge: "📸 دنیای ۹: گالری خاطرات قشنگمون", bg: "linear-gradient(135deg, #f83600, #fe8c00, #f9d423)", particle: "📸" },
-            { text: "خنده‌ها و شیطنت‌های بامزه‌ت توی ویس‌ها 😂", badge: "😂 دنیای ۱۰: شهربازی خنده‌ها و شیطنت", bg: "linear-gradient(135deg, #ff4e50, #f9d423, #ff8e53)", particle: "😂" },
-            { text: "وقتی با ذوق درباره رویات و آرزوهات برام حرف می‌زنی 🌟", badge: "🌟 دنیای ۱۱: سیاره آرزوهای درخشان", bg: "linear-gradient(135deg, #0f2027, #203a43, #2c5364)", particle: "🌟" },
-            { text: "حمایت‌هات وقتی بی‌حوصله‌ام یا روز بدی داشتم 🫂", badge: "🫂 دنیای ۱۲: آغوش گرم مخملی", bg: "linear-gradient(135deg, #451254, #e5405e, #ff80bf)", particle: "🫂" },
-            { text: "ایموجی‌های خاصی که فقط خودت بلدی اونجوری استفاده کنی 💌", badge: "💌 دنیای ۱۳: موزه ایموجی‌های رازآلود", bg: "linear-gradient(135deg, #b92b27, #1565c0, #f107a3)", particle: "💌" },
-            { text: "اینکه اولین و قشنگ‌ترین پیام هر روزم از طرف توئه ☀️", badge: "☀️ دنیای ۱۴: طلوع خورشید صبحگاهی", bg: "linear-gradient(135deg, #ff512f, #dd2476, #f09819)", particle: "☀️" },
-            { text: "اینکه حتی از پشت صفحه گوشی هم می‌تونی حالمو عالی کنی 📱", badge: "📱 دنیای ۱۵: شبکه جادویی ارتباطمون", bg: "linear-gradient(135deg, #11998e, #38ef7d, #00c6ff)", particle: "📱" },
-            { text: "صبر و حوصله بی‌نظیری که موقع حرف زدن باهام داری 🕊️", badge: "🕊️ دنیای ۱۶: دشت پرواز کبوترهای آرامش", bg: "linear-gradient(135deg, #8a2387, #e94057, #f27121)", particle: "🕊️" },
-            { text: "طرز فکر قشنگ و متفاوتت درباره همه‌چیز 🧠✨", badge: "🧠 دنیای ۱۷: کهکشان ایده‌های جادویی", bg: "linear-gradient(135deg, #000428, #004e92, #7f00ff)", particle: "✨" },
-            { text: "وقتی یهویی بی‌مقدمه می‌نویسی «دلم برات تنگ شده» 🥺", badge: "🥺 دنیای ۱۸: اقیانوس دلتنگی‌های قشنگ", bg: "linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d)", particle: "🥺" },
-            { text: "صدای خندیدنت که صدها بار پشت سر هم گوشش می‌دم 🎶", badge: "🎶 دنیای ۱۹: کنسرت رویایی خنده‌هات", bg: "linear-gradient(135deg, #5b247a, #1bcedf, #ff007f)", particle: "🎶" },
-            { text: "وقتی با دقت به تمام حرفام و غرغرهام گوش می‌دی 💖", badge: "💖 دنیای ۲۰: کلبه رازدار و صمیمی", bg: "linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b)", particle: "💖" },
-            { text: "برنامه‌ریزی هامون برای روزی که بالاخره همدیگه‌رو می‌بینیم ✈️", badge: "✈️ دنیای ۲۱: ایستگاه پرواز به سمت دیدارت", bg: "linear-gradient(135deg, #0f0c20, #1a0826, #800080)", particle: "✈️" },
-            { text: "اینکه چقدر خاصی و شبیه هیچکس دیگه‌ای نیستی 💎", badge: "💎 دنیای ۲۲: غار الماس‌های نایاب", bg: "linear-gradient(135deg, #13547a, #80d0c7, #005c97)", particle: "💎" },
-            { text: "چت کردن با تو که تنها کارِ تکرارینشدنی دنیاست 🍭", badge: "🍭 دنیای ۲۳: سرزمین شیرینی‌های بی‌انتها", bg: "linear-gradient(135deg, #ff9a9e, #fecfef, #a1c4fd)", particle: "🍭" },
-            { text: "وقتی نگرانم می‌شی و حواست به همه‌چیزم هست 🩺", badge: "🩺 دنیای ۲۴: مرکز مراقبت و مهربانی", bg: "linear-gradient(135deg, #1d976c, #93f989, #00b4db)", particle: "🩺" },
-            { text: "سلیقه قشنگت توی موزیک‌هایی که برام می‌فرستی 🎼", badge: "🎼 دنیای ۲۵: موج صوتی آهنگ‌های خاص", bg: "linear-gradient(135deg, #2c3e50, #000000, #4b1248)", particle: "🎼" },
-            { text: "حس لمس قلبت حتی از فاصله‌های خیلی دور 🌌", badge: "🌌 دنیای ۲۶: تونل کوانتومی قلبهامون", bg: "linear-gradient(135deg, #000000, #53346d, #00d2ff)", particle: "🌌" },
-            { text: "وقتی واسه‌م متن‌های طولانی و دلی می‌نویسی 📜", badge: "📜 دنیای ۲۷: کتابخانه نامه‌های عاشقانه", bg: "linear-gradient(135deg, #2c1404, #5c2c16, #a1522f)", particle: "📜" },
-            { text: "کل‌کل‌ها و شوخی‌های بامزه و اختصاصیمون 🤪", badge: "🤪 دنیای ۲۸: میدان کل‌کل و شوخی‌های باحال", bg: "linear-gradient(135deg, #614385, #516395, #ff0055)", particle: "🤪" },
-            { text: "آرامشی که موقع خوندن «شبت بخیر»ت به وجودم میاد 💤", badge: "💤 دنیای ۲۹: ماه مهربون و خواب‌های رنگی", bg: "linear-gradient(135deg, #03001e, #7303c0, #ec38bc)", particle: "💤" },
-            { text: "وقتی اسممو با پسوندها و لحن‌های قشنگ صدا می‌زنی 🔔", badge: "🔔 دنیای ۳۰: برج زنگوله‌های صدای تو", bg: "linear-gradient(135deg, #f4c4f3, #fc67fa, #ff007f)", particle: "🔔" },
-            { text: "انرژی مثبتی که حتی توی پیام‌های متنیت موج می‌زنه ⚡", badge: "⚡ دنیای ۳۱: نیروگاه انرژی و اشتیاق", bg: "linear-gradient(135deg, #f12711, #f5af19, #ff0055)", particle: "⚡" },
-            { text: "اینکه هر روز بهم یادآوری می‌کنی چقدر برات مهمم 🎀", badge: "🎀 دنیای ۳۲: صندوقچه یادآوری‌های طلایی", bg: "linear-gradient(135deg, #800020, #b00020, #ff4e50)", particle: "🎀" },
-            { text: "وقتی از کوچک‌ترین جزئیات روزت برام تعریف می‌کنی 📝", badge: "📝 دنیای ۳۳: دفترچه خاطرات روزانه", bg: "linear-gradient(135deg, #134e5e, #71b280, #2c3e50)", particle: "📝" },
-            { text: "لحظه‌هایی که همزمان به یک چیز فکر می‌کنیم و تایپش می‌کنیم 🔮", badge: "🔮 دنیای ۳۴: جادوی تله‌پاتی و فکرها", bg: "linear-gradient(135deg, #302b63, #24243e, #8e2de2)", particle: "🔮" },
-            { text: "اینکه همیشه بهترین همدم، رفیق و همه‌چیزِ منی 🤝", badge: "🤝 دنیای ۳۵: قله رفاقت و عشق بی‌پایان", bg: "linear-gradient(135deg, #11998e, #38ef7d, #05386b)", particle: "🤝" },
-            { text: "وقتی عکس چیزهایی که دوست دارم رو برام پیدا می‌کنی 🎁", badge: "🎁 دنیای ۳۶: کارخانه سوپرایزهای دوست‌داشتنی", badge: "🎁", bg: "linear-gradient(135deg, #cb2d3e, #ef473a, #ff0055)", particle: "🎁" },
-            { text: "لحن جدی و گوگولیت وقتی داری نصیحتم می‌کنی 🤓", badge: "🤓 دنیای ۳۷: کلاس درس پرنسس کوچولو", bg: "linear-gradient(135deg, #1e3c72, #2a5298, #6a11cb)", particle: "🤓" },
-            { text: "قلب پاک، مهربون و بی‌کینه‌ای که داری 🤍", badge: "🤍 دنیای ۳۸: چشمه زلال مهربانی", bg: "linear-gradient(135deg, #83a4d4, #b6fbff, #6a11cb)", particle: "🤍" },
-            { text: "اینکه هر روز که می‌گذره بیشتر از دیروز برام جذابی 🌹", badge: "🌹 دنیای ۳۹: باغ گل‌های سرخ جاویدان", bg: "linear-gradient(135deg, #3a0007, #8a001a, #ff0844)", particle: "🌹" },
-            { text: "وقتی توی ویس برام شعر یا آهنگ می‌خونی 🎤", badge: "🎤 دنیای ۴۰: استیج خواننده محبوب من", bg: "linear-gradient(135deg, #654ea3, #eaafc8, #ff007f)", particle: "🎤" },
-            { text: "حس خاص بودن وقتی تمام توجّهت فقط مال منه 👑", badge: "👑 دنیای ۴۱: قلمرو پادشاهی آلما", bg: "linear-gradient(135deg, #360033, #0b8793, #f80759)", particle: "👑" },
-            { text: "چشمای قشنگت توی عکس‌هایی که برام می‌فرستی 👀✨", badge: "👀 دنیای ۴۲: نگارخانه چشمان درخشان", bg: "linear-gradient(135deg, #141e30, #243b55, #00c6ff)", particle: "👀" },
-            { text: "اینکه کنار تو خودِ واقعی‌مم و نیازی به تظاهر نیست 🎭", badge: "🎭 دنیای ۴۳: جزیره صداقت و رهایی", bg: "linear-gradient(135deg, #00b4db, #0083b0, #3a7bd5)", particle: "🎭" },
-            { text: "وفاداری و حس اعتمادی که بهم می‌دی 🏰", badge: "🏰 دنیای ۴۴: قلعه استوار اعتماد", bg: "linear-gradient(135deg, #2c3e50, #3498db, #1e3c72)", particle: "🏰" },
-            { text: "لحظاتی که همزمان یک فیلم یا موزیک رو با هم گوش می‌دیم 🎬", badge: "🎬 دنیای ۴۵: سینمای دو نفره آنلاین", bg: "linear-gradient(135deg, #000000, #434343, #ff0000)", particle: "🎬" },
-            { text: "ذوق کردنهات وقتی برات یه سوپرایز جدید می‌فرستم 💌", badge: "💌 دنیای ۴۶: کهکشان بارش ستاره‌های ذوق", bg: "linear-gradient(135deg, #f857a6, #ff5858, #ff007f)", particle: "💌" },
-            { text: "لبخندی که موقع دیدن اسمت روی صفحه گوشیم میاد 🌾", badge: "🌾 دنیای ۴۷: دشت لبخندهای شیرین", bg: "linear-gradient(135deg, #ffe000, #799f0c, #00b4db)", particle: "🌾" },
-            { text: "تمام رویابافی‌های قشنگ دو نفره‌مون برای آینده 🏰", badge: "🏰 دنیای ۴۸: قصر رویایی آینده دومون", bg: "linear-gradient(135deg, #ff7e5f, #feb47b, #ff007f)", particle: "🏰" },
-            { text: "اینکه با اومدنت به زندگیم همه‌چیز قشنگ‌تر شد 🌈", badge: "🌈 دنیای ۴۹: پل رنگین‌کمان زندگی", bg: "linear-gradient(135deg, #fa709a, #fee140, #96e6a1)", particle: "🌈" },
-            { text: "و از همه مهم‌تر... اینکه تو «آلما»ی منی و هیچکس جاتو نمی‌گیره! ❤️", badge: "❤️ دنیای ۵۰: مرکز قلب و تمام وجود من", bg: "linear-gradient(135deg, #ff0844, #ffb199, #8a001a)", particle: "❤️" }
-        ];
-
-        function startJourney() {
-            const music = document.getElementById('bgMusic');
-            music.play().catch(e => console.log('Music blocked'));
-            document.getElementById('musicStatus').innerText = 'درحال پخش 🎵';
-
-            document.getElementById('startCard').style.display = 'none';
-            document.getElementById('journeyContent').style.display = 'block';
-
-            updateSlide();
-        }
-
-        function updateSlide() {
-            const currentItem = items[currentIndex];
-
-            // تغییر تم پس‌زمینه به فضای اختصاصی همون دلیل
-            document.body.style.background = currentItem.bg;
-
-            // به‌روزرسانی نشان و متن
-            document.getElementById('envBadge').innerText = currentItem.badge;
-            document.getElementById('reasonNum').innerText = `دلیل ${currentIndex + 1} از ۵۰`;
-
-            const reasonText = document.getElementById('reasonText');
-            reasonText.style.animation = 'none';
-            reasonText.offsetHeight; // ریست انیمیشن
-            reasonText.style.animation = 'textFadeIn 0.5s ease';
-            reasonText.innerText = currentItem.text;
-
-            // نوار پیشرفت
-            const progressPercent = ((currentIndex + 1) / items.length) * 100;
-            document.getElementById('progressFill').style.width = `${progressPercent}%`;
-
-            // تغییر وضعیت دکمه قبلی
-            const btnPrev = document.getElementById('btnPrev');
-            if (currentIndex > 0) {
-                btnPrev.style.opacity = '1';
-                btnPrev.disabled = false;
-            } else {
-                btnPrev.style.opacity = '0.4';
-                btnPrev.disabled = true;
-            }
-
-            // ساخت ذرات متحرک سفارشی با استیکر همون فضا
-            createParticles(currentItem.particle);
-        }
-
-        function createParticles(symbol) {
-            const container = document.getElementById('particlesContainer');
-            container.innerHTML = ''; // پاکسازی ذرات قبلی
-
-            for (let i = 0; i < 15; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'floating-particle';
-                particle.innerText = symbol;
-                particle.style.left = Math.random() * 100 + 'vw';
-                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
-                particle.style.animationDelay = (Math.random() * 3) + 's';
-                container.appendChild(particle);
-            }
-        }
-
-        function nextReason() {
-            if (currentIndex < items.length - 1) {
-                currentIndex++;
-                updateSlide();
-            } else {
-                confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
-                alert("این ۵۰ تا دنیا فقط بخش کوچیکی از دلایل عاشقیم بود... دوست دارم آلما! ❤️");
-            }
-        }
-
-        function prevReason() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                updateSlide();
-            }
-        }
-
-        function toggleMusic() {
-            const music = document.getElementById('bgMusic');
-            if (music.paused) {
-                music.play();
-                document.getElementById('musicStatus').innerText = 'درحال پخش 🎵';
-            } else {
-                music.pause();
-                document.getElementById('musicStatus').innerText = 'توقف موزیک';
-            }
-        }
-    </script>
-</body>
-</html>
+        // ۵۰ صحنه سینمایی (هرکدام با پس‌زمینه رنگی، افکت حرکتی دوربین، عنصر ویژه و متن عاشقانه)
+        const movieScenes = [
+            // صحنه ۱: ساحل
+            { text: "لحن قشنگ و مهربون ویس‌هات که مثل صدای آرامش‌بخش موج‌های دریا کل روزمو می‌سازه... 🌊", bg: "linear-gradient(180deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%)", cam: "cam-pan-down", wave: true, moon: false, particle: "🌊" },
+            // صحنه ۲: ماه
+            { text: "استیکرهای گوگولی که موقع خجالت کشیدن می‌فرستی و مثل درخشش ماه پشت ابرها دلمو می‌بره... 🌙", bg: "linear-gradient(180deg, #020024 0%, #090979 60%, #00d4ff 100%)", cam: "cam-zoom-in", wave: false, moon: true, particle: "✨" },
+            // صحنه ۳: کهکشان
+            { text: "حتی وقتی دیر جواب می‌دی بازم ذوق دیدن اسمت رو توی این کهکشان بی‌انتها دارم... 🪐", bg: "radial-gradient(circle at center, #20002c 0%, #050014 100%)", cam: "cam-zoom-out", wave: false, moon: false, particle: "⭐" },
+            // صحنه ۴: شکوفه‌ها
+            { text: "تا دیروقت بیدار موندنامون توی چت و حرف زدن از همه‌چی درست مثل قدم زدن زیر شکوفه‌های بهاریه... 🌸", bg: "linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #2b081e 100%)", cam: "cam-pan-up", wave: false, moon: false, particle: "🌸" },
