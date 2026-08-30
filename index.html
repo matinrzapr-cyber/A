@@ -22,106 +22,54 @@
             color: #fff;
         }
 
-        /* لایه اصلی ویدئو و سینما */
-        #viewport {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-
-        /* پس‌زمینه زنده و متحرک سینمایی */
-        .scene-bg {
+        /* لایه ویدئو پس‌زمینه */
+        #videoContainer {
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            background-size: 200% 200%;
-            transition: background 1.8s ease-in-out, transform 2.5s ease-out;
+            overflow: hidden;
             z-index: 1;
-            transform: scale(1.05);
         }
 
-        /* انیمیشن‌های حرکتی دوربین */
-        .cam-pan-up { transform: translateY(-40px) scale(1.1); }
-        .cam-pan-down { transform: translateY(40px) scale(1.1); }
-        .cam-zoom-in { transform: scale(1.25); }
-        .cam-zoom-out { transform: scale(1.02); }
-
-        /* عناصر تصویری صحنه‌ها */
-        .visual-element {
-            position: absolute;
-            pointer-events: none;
-            z-index: 2;
-            transition: all 2s ease;
+        #bgVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 1.5s ease-in-out, transform 2.5s ease-out;
+            transform: scale(1.05); /* زوم اولیه برای حس حرکت دوربین */
         }
 
-        /* ماه درخشان */
-        .moon {
-            width: 180px;
-            height: 180px;
-            background: radial-gradient(circle, #fffdf0 0%, #ffeaa7 60%, transparent 100%);
-            border-radius: 50%;
-            box-shadow: 0 0 60px rgba(255, 255, 255, 0.8), 0 0 120px rgba(255, 234, 167, 0.5);
-            top: 15%;
-            right: 15%;
-            opacity: 0;
-            transform: scale(0.5) translateY(50px);
-        }
+        /* افکت‌های حرکتی دوربین */
+        .cam-zoom-in { transform: scale(1.2) !important; }
+        .cam-zoom-out { transform: scale(1.02) !important; }
 
-        .moon.active {
-            opacity: 0.95;
-            transform: scale(1) translateY(0);
-        }
-
-        /* موج‌های ساحل */
-        .waves {
-            position: absolute;
-            bottom: 0; left: 0;
-            width: 100%; height: 180px;
-            background: linear-gradient(0deg, rgba(255,255,255,0.2) 0%, transparent 100%);
-            border-radius: 50% 50% 0 0 / 20% 20% 0 0;
-            opacity: 0;
-            transform: translateY(100px);
-        }
-
-        .waves.active {
-            opacity: 0.6;
-            animation: waveMotion 4s infinite alternate ease-in-out;
-        }
-
-        @keyframes waveMotion {
-            0% { transform: translateY(20px) scaleY(0.9); }
-            100% { transform: translateY(0px) scaleY(1.1); }
-        }
-
-        /* ذرات شناور در هوا */
+        /* ذرات معلق روی ویدئو */
         #particlesContainer {
             position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            top: 0; left: 0; width: 100%; height: 100%;
             pointer-events: none;
-            z-index: 3;
-            overflow: hidden;
+            z-index: 2;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 30s linear infinite;
+            opacity: 0;
+            transition: opacity 2s ease;
         }
 
-        .particle {
+        @keyframes moveBackground {
+            from { background-position: 0 0; }
+            to { background-position: 1000px 1000px; }
+        }
+
+        /* لایه تیره برای بهتر خواندن متن */
+        .overlay {
             position: absolute;
-            font-size: 1.8rem;
-            opacity: 0.8;
-            animation: floatParticle 6s linear infinite;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 3;
         }
 
-        @keyframes floatParticle {
-            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-            20% { opacity: 0.9; }
-            80% { opacity: 0.9; }
-            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
-        }
-
-        /* صفحه پوستر اولیه قبل از شروع فیلم */
+        /* صفحه ورودی پوستر فیلم */
         #introScreen {
             position: absolute;
             z-index: 100;
@@ -133,6 +81,7 @@
             align-items: center;
             text-align: center;
             padding: 30px;
+            transition: opacity 1s ease;
         }
 
         #introScreen h1 {
@@ -163,9 +112,6 @@
             cursor: pointer;
             box-shadow: 0 10px 30px rgba(255, 75, 114, 0.6);
             transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
         .btn-play-movie:hover {
@@ -173,41 +119,40 @@
             box-shadow: 0 15px 40px rgba(255, 75, 114, 0.8);
         }
 
-        /* زیرنویس و کپشن سینمایی (متن‌ها) */
+        /* زیرنویس سینمایی (کپشن) */
         .caption-container {
             position: absolute;
-            bottom: 12%;
+            bottom: 10%;
             width: 90%;
-            max-width: 650px;
+            max-width: 700px;
             text-align: center;
             z-index: 10;
-            padding: 25px 30px;
-            background: rgba(0, 0, 0, 0.45);
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
-            border-radius: 24px;
+            border-radius: 20px;
             border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-            transition: opacity 0.8s ease, transform 0.8s ease;
+            transition: opacity 1s ease, transform 1s ease;
+            transform: translateY(10px);
         }
 
         .caption-text {
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             line-height: 2;
             color: #ffffff;
             text-shadow: 0 2px 10px rgba(0,0,0,0.8);
             font-weight: 500;
         }
 
-        /* دکمه‌های کنترل ویدئو در بالای صفحه */
-        .video-controls {
+        /* کنترل‌های فیلم */
+        .controls {
             position: absolute;
             top: 25px;
             left: 20px;
             right: 20px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
             z-index: 20;
             opacity: 0;
             transition: opacity 1s ease;
@@ -218,21 +163,13 @@
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
             color: #fff;
-            padding: 10px 20px;
+            padding: 10px 18px;
             border-radius: 30px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: background 0.3s;
         }
 
-        .btn-ctrl:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        /* افکت سیاهی بین صحنه‌ها (فیلم سینمایی) */
+        /* افکت سیاهی بین صحنه‌ها */
         #cinematicFade {
             position: absolute;
             top: 0; left: 0;
@@ -241,7 +178,7 @@
             z-index: 5;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.7s ease;
+            transition: opacity 0.8s ease;
         }
     </style>
 </head>
@@ -252,26 +189,26 @@
     <div id="viewport">
         <div id="cinematicFade"></div>
 
-        <div class="scene-bg" id="sceneBg"></div>
-
-        <div class="moon visual-element" id="moonElement"></div>
-        <div class="waves visual-element" id="wavesElement"></div>
-        <div id="particlesContainer"></div>
-
-        <div class="video-controls" id="videoControls">
+        <div class="controls" id="videoControls">
             <button class="btn-ctrl" onclick="togglePause()"><span id="pauseIcon">⏸️</span> <span id="pauseText">توقف فیلم</span></button>
             <button class="btn-ctrl" onclick="nextScene()">صحنه بعدی ➔</button>
         </div>
 
         <div id="introScreen">
-            <h1>موزیک ویدئوی رویایی آلما ❤️</h1>
-            <p>این یک سفر سینمایی در ۵۰ صحنه عاشقانه است...<br>از ساحل دریا تا پشت ماه و میان ستاره‌ها.<br>هندزفری بگذار و فیلم اختصاصیت رو تماشا کن ✨</p>
+            <h1>موزیک ویدئوی اختصاصی آلما ❤️</h1>
+            <p>این یک سفر سینماییِ ۵۰ مرحله‌ای به اعماقِ قلب منه...<br>از ساحل دریا تا پشت ماه و میان ستاره‌ها.<br>آماده شو و فیلم اختصاصیت رو تماشا کن ✨</p>
             <button class="btn-play-movie" onclick="startMovie()">
                 پخش فیلم عاشقانه 🎬
             </button>
         </div>
 
-        <div class="caption-container" id="captionBox" style="display: none;">
+        <div id="videoContainer">
+            <video id="bgVideo" loop muted playsinline></video>
+            <div id="particlesContainer"></div>
+            <div class="overlay"></div>
+        </div>
+
+        <div class="caption-container" id="captionBox" style="opacity: 0;">
             <div class="caption-text" id="captionText"></div>
         </div>
     </div>
@@ -281,13 +218,74 @@
         let isPlaying = true;
         let timer = null;
 
-        // ۵۰ صحنه سینمایی (هرکدام با پس‌زمینه رنگی، افکت حرکتی دوربین، عنصر ویژه و متن عاشقانه)
+        // لیست ویدئوهای استوک رایگان و باکیفیت (۵ محیط واقعی سینمایی)
+        const videoLibrary = [
+            "https://cdn.pixabay.com/video/2019/04/23/23011-332363198_large.mp4", // ساحل غروب
+            "https://cdn.pixabay.com/video/2019/05/31/24021-338870532_large.mp4", // کهکشان
+            "https://cdn.pixabay.com/video/2019/06/04/24227-340158913_large.mp4", // شهر نئونی بارانی
+            "https://cdn.pixabay.com/video/2019/07/04/24976-345330368_large.mp4", // دشت ستاره‌ها
+            "https://cdn.pixabay.com/video/2019/04/16/22880-331589882_large.mp4"  // ابرها و آسمان
+        ];
+
+        // ۵۰ دلیل عاشقانه (بدون هیچ شماره‌ای)
         const movieScenes = [
-            // صحنه ۱: ساحل
-            { text: "لحن قشنگ و مهربون ویس‌هات که مثل صدای آرامش‌بخش موج‌های دریا کل روزمو می‌سازه... 🌊", bg: "linear-gradient(180deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%)", cam: "cam-pan-down", wave: true, moon: false, particle: "🌊" },
-            // صحنه ۲: ماه
-            { text: "استیکرهای گوگولی که موقع خجالت کشیدن می‌فرستی و مثل درخشش ماه پشت ابرها دلمو می‌بره... 🌙", bg: "linear-gradient(180deg, #020024 0%, #090979 60%, #00d4ff 100%)", cam: "cam-zoom-in", wave: false, moon: true, particle: "✨" },
-            // صحنه ۳: کهکشان
-            { text: "حتی وقتی دیر جواب می‌دی بازم ذوق دیدن اسمت رو توی این کهکشان بی‌انتها دارم... 🪐", bg: "radial-gradient(circle at center, #20002c 0%, #050014 100%)", cam: "cam-zoom-out", wave: false, moon: false, particle: "⭐" },
-            // صحنه ۴: شکوفه‌ها
-            { text: "تا دیروقت بیدار موندنامون توی چت و حرف زدن از همه‌چی درست مثل قدم زدن زیر شکوفه‌های بهاریه... 🌸", bg: "linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #2b081e 100%)", cam: "cam-pan-up", wave: false, moon: false, particle: "🌸" },
+            { text: "لحن قشنگ و مهربون ویس‌هات که کل روزمو می‌سازه... 🎙️", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "استیکرهای گوگولی که موقع خجالت کشیدن می‌فرستی و دلمو می‌بره... 🙈", videoIndex: 1, cam: "cam-zoom-out" },
+            { text: "حتی وقتی دیر جواب می‌دی بازم ذوق دیدن اسمت رو دارم... 💭", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "تا دیروقت بیدار موندنامون توی چت و حرف زدن از همه‌چی... 🌙", videoIndex: 1, cam: "cam-zoom-out" },
+            { text: "وقتی از اتفاقات ساده روزمره‌ت برام ویس‌های طولانی می‌فرستی... 🎧", videoIndex: 2, cam: "cam-zoom-in" },
+            { text: "حس امنیت عجیبی که با کلمه‌هات بهم می‌دی... تو پناهگاه منی 🛡️", videoIndex: 0, cam: "cam-zoom-out" },
+            { text: "لحظه‌ای که می‌بینم داری تایپ می‌کنی و تمام وجودم منتظر پیامته... ⏳", videoIndex: 3, cam: "cam-zoom-in" },
+            { text: "مهربونیِ بی‌حد و مرزت توی تک‌تک جمله‌هات... 🌸", videoIndex: 4, cam: "cam-zoom-out" },
+            { text: "عکس‌هایی که بی‌مقدمه از روزت برام می‌فرستی... 📸", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "خنده‌ها و شیطنت‌های بامزه‌ت توی ویس‌ها... 😂😂💛", videoIndex: 1, cam: "cam-zoom-out" },
+            { text: "وقتی با ذوق درباره رویات و آرزوهات برام حرف می‌زنی... 🌟", videoIndex: 3, cam: "cam-zoom-in" },
+            { text: "حمایت‌هات وقتی بی‌حوصله‌ام یا روز بدی داشتم... تو بهترین همدمی 🫂", videoIndex: 4, cam: "cam-zoom-out" },
+            { text: "ایموجی‌های خاصی که فقط خودت بلدی اونجوری استفاده کنی... 💌", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "اینکه اولین و قشنگ‌ترین پیام هر روزم از طرف توئه... ☀️", videoIndex: 3, cam: "cam-zoom-out" },
+            { text: "اینکه حتی از پشت صفحه گوشی هم می‌تونی حالمو عالی کنی... 📱✨", videoIndex: 2, cam: "cam-zoom-in" },
+            { text: "صبر و حوصله بی‌نظیری که موقع حرف زدن باهام داری... 🕊️", videoIndex: 4, cam: "cam-zoom-out" },
+            { text: "طرز فکر قشنگ و متفاوتت درباره همه‌چیز... 🧠✨", videoIndex: 1, cam: "cam-zoom-in" },
+            { text: "وقتی یهویی بی‌مقدمه می‌نویسی «دلم برات تنگ شده»... 🥺❤️", videoIndex: 0, cam: "cam-zoom-out" },
+            { text: "صدای خندیدنت که صدها بار پشت سر هم گوشش می‌دم... 🎶", videoIndex: 2, cam: "cam-zoom-in" },
+            { text: "وقتی با دقت به تمام حرفام و غرغرهام گوش می‌دی... 💖", videoIndex: 4, cam: "cam-zoom-out" },
+            { text: "برنامه‌ریزی هامون برای روزی که بالاخره همدیگه‌رو می‌بینیم... ✈️", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "اینکه چقدر خاصی و شبیه هیچکس دیگه‌ای نیستی... 💎", videoIndex: 1, cam: "cam-zoom-out" },
+            { text: "چت کردن با تو که تنها کارِ تکرارینشدنی دنیاست... 🍭", videoIndex: 2, cam: "cam-zoom-in" },
+            { text: "وقتی نگرانم می‌شی و حواست به همه‌چیزم هست... 🩺❤️", videoIndex: 0, cam: "cam-zoom-out" },
+            { text: "سلیقه قشنگت توی موزیک‌هایی که برام می‌فرستی... 🎼", videoIndex: 4, cam: "cam-zoom-in" },
+            { text: "حس لمس قلبت حتی از فاصله‌های خیلی دور... 🌌", videoIndex: 1, cam: "cam-zoom-out" },
+            { text: "وقتی واسه‌م متن‌های طولانی و دلی می‌نویسی... 📜", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "کل‌کل‌ها و شوخی‌های بامزه و اختصاصیمون... 🤪", videoIndex: 3, cam: "cam-zoom-out" },
+            { text: "آرامشی که موقع خوندن «شبت بخیر»ت به وجودم میاد... 💤", videoIndex: 1, cam: "cam-zoom-in" },
+            { text: "وقتی اسممو با پسوندها و لحن‌های قشنگ صدا می‌زنی... 🔔", videoIndex: 4, cam: "cam-zoom-out" },
+            { text: "انرژی مثبتی که حتی توی پیام‌های متنیت موج می‌زنه... ⚡", videoIndex: 2, cam: "cam-zoom-in" },
+            { text: "اینکه هر روز بهم یادآوری می‌کنی چقدر برات مهمم... 🎀🎀", videoIndex: 0, cam: "cam-zoom-out" },
+            { text: "وقتی از کوچک‌ترین جزئیات روزت برام تعریف می‌کنی... 📝📝", videoIndex: 3, cam: "cam-zoom-in" },
+            { text: "لحظه‌هایی که همزمان به یک چیز فکر می‌کنیم و تایپش می‌کنیم... 🔮✨", videoIndex: 1, cam: "cam-zoom-out" },
+            { text: "اینکه همیشه بهترین همدم، رفیق و همه‌چیزِ منی... 🤝❤️", videoIndex: 4, cam: "cam-zoom-in" },
+            { text: "وقتی عکس چیزهایی که دوست دارم رو برام پیدا می‌کنی... 🎁🎁", videoIndex: 0, cam: "cam-zoom-out" },
+            { text: "لحن جدی و گوگولیت وقتی داری نصیحتم می‌کنی... 🤓", videoIndex: 3, cam: "cam-zoom-in" },
+            { text: "قلب پاک، مهربون و بی‌کینه‌ای که داری... 🤍✨🤍✨", videoIndex: 4, cam: "cam-zoom-out" },
+            { text: "اینکه هر روز که می‌گذره بیشتر از دیروز برام جذابی... 🌹🌹", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "وقتی توی ویس برام شعر یا آهنگ می‌خونی... 🎤🎤🎶", videoIndex: 2, cam: "cam-zoom-out" },
+            { text: "حس خاص بودن وقتی تمام توجّهت فقط مال منه... 👑👑👑", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "چشمای قشنگت توی عکس‌هایی که برام می‌فرستی... 👀👀✨", videoIndex: 1, cam: "cam-zoom-out" },
+            { text: "اینکه کنار تو خودِ واقعی‌مم و نیازی به تظاهر نیست... 🎭🎭", videoIndex: 3, cam: "cam-zoom-in" },
+            { text: "وفاداری و حس اعتمادی که بهم می‌دی... تکیه‌گاه منی 🏰城堡", videoIndex: 0, cam: "cam-zoom-out" },
+            { text: "لحظاتی که همزمان یک فیلم یا موزیک رو با هم گوش می‌دیم... 🎬🎬", videoIndex: 2, cam: "cam-zoom-in" },
+            { text: "ذوق کردنهات وقتی برات یه سوپرایز جدید می‌فرستم... 💌💌💌", videoIndex: 4, cam: "cam-zoom-out" },
+            { text: "لبخندی که موقع دیدن اسمت روی صفحه گوشیم میاد... 🌾🌾🌾", videoIndex: 0, cam: "cam-zoom-in" },
+            { text: "تمام رویابافی‌های قشنگ دو نفره‌مون برای آینده... 🏰城堡❤️城堡❤️", videoIndex: 3, cam: "cam-zoom-out" },
+            { text: "اینکه با اومدنت به زندگیم همه‌چیز قشنگ‌تر شد... 🌈🌈🌈", videoIndex: 1, cam: "cam-zoom-in" },
+            { text: "و از همه مهم‌تر... اینکه تو «آلما»ی منی و تا ابد هیچکس جاتو نمی‌گیره! ❤️城堡❤️✨", videoIndex: 4, cam: "cam-zoom-out" }
+        ];
+
+        function startMovie() {
+            // پخش آهنگ
+            const music = document.getElementById('bgMusic');
+            music.play().catch(e => console.log('Audio autoplay blocked'));
+
+            // مخفی کردن پوستر اول
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('videoControls').style.opacity = '1';
