@@ -3,217 +3,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>راز اختصاصی آلما 🎁✨</title>
+    <title>پیام‌های اختصاصی آلما ❤️</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
-    <!-- کتابخانه آتش‌بازی و Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
-        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
         body {
-            background: #0f0c20;
-            background: radial-gradient(circle, #2c1654 0%, #0f0c20 100%);
-            color: #fff;
+            background-color: #0f172a;
+            background-image: radial-gradient(at 0% 0%, hsla(333,75%, 20%, 1) 0, transparent 50%), 
+                              radial-gradient(at 100% 100%, hsla(271,75%, 18%, 1) 0, transparent 50%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        /* پس‌زمینه ستاره‌ای و نئونی */
-        .stars {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            z-index: 1;
-            background: url('https://www.transparenttextures.com/patterns/stardust.png');
-            opacity: 0.4;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.07);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 105, 180, 0.3);
-            border-radius: 30px;
-            padding: 35px 25px;
-            width: 90%;
-            max-width: 550px;
-            text-align: center;
-            box-shadow: 0 0 40px rgba(255, 20, 147, 0.25);
-            z-index: 10;
-            position: relative;
-            transition: all 0.5s ease;
-        }
-
-        h1 {
-            color: #ff75a0;
-            font-size: 1.8rem;
-            margin-bottom: 15px;
-            text-shadow: 0 0 15px rgba(255, 117, 160, 0.6);
-        }
-
-        p.desc {
-            font-size: 1rem;
-            color: #d1d1d1;
-            line-height: 1.7;
-            margin-bottom: 25px;
-        }
-
-        /* دکمه‌های بازی اولیه */
-        .btn-container {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 20px;
-            position: relative;
-            min-height: 60px;
-        }
-
-        .btn {
-            background: linear-gradient(45deg, #ff2a75, #ff6098);
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 5px 20px rgba(255, 42, 117, 0.4);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .btn:active { transform: scale(0.95); }
-
-        .btn-no {
-            background: rgba(255, 255, 255, 0.15);
-            color: #bbb;
-            position: absolute;
-            transition: all 0.2s ease;
-        }
-
-        /* بخش اصلی دلایل */
-        #mainContent { display: none; }
-
-        .action-bar {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .btn-random {
-            background: linear-gradient(45deg, #7b2cbf, #9d4edd);
-            padding: 10px 20px;
-            font-size: 0.9rem;
-        }
-
-        .reasons-box {
-            max-height: 55vh;
-            overflow-y: auto;
-            padding-right: 5px;
-            margin-top: 15px;
-        }
-
-        .reasons-box::-webkit-scrollbar { width: 5px; }
-        .reasons-box::-webkit-scrollbar-thumb { background: #ff75a0; border-radius: 10px; }
-
-        .reason-card {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 18px;
+            color: #fff;
             padding: 15px;
-            margin-bottom: 12px;
-            border-right: 4px solid #ff75a0;
-            text-align: right;
+        }
+
+        /* قاب اصلی چت‌روم */
+        .chat-container {
+            width: 100%;
+            max-width: 480px;
+            height: 90vh;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* هدر بالای چت */
+        .chat-header {
+            padding: 16px 20px;
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-info {
             display: flex;
             align-items: center;
             gap: 12px;
-            animation: popup 0.4s ease forwards;
-            font-size: 0.95rem;
-            line-height: 1.6;
         }
 
-        .reason-num {
-            background: rgba(255, 117, 160, 0.2);
-            color: #ff75a0;
-            font-weight: bold;
+        .avatar {
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
-            width: 32px;
-            height: 32px;
+            background: linear-gradient(135deg, #ff4b72, #ff75a0);
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
-            font-size: 0.85rem;
+            font-size: 1.3rem;
+            box-shadow: 0 0 12px rgba(255, 75, 114, 0.4);
         }
 
-        @keyframes popup {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
+        .user-details h2 {
+            font-size: 1.05rem;
+            color: #f8fafc;
         }
 
-        .music-player {
-            position: fixed;
-            top: 15px;
-            right: 15px;
-            background: rgba(0, 0, 0, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 8px 15px;
-            border-radius: 30px;
-            font-size: 0.8rem;
+        .status {
+            font-size: 0.75rem;
+            color: #4ade80;
             display: flex;
             align-items: center;
-            gap: 8px;
-            z-index: 100;
+            gap: 5px;
+        }
+
+        .status::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            background-color: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .music-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ff75a0;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
             cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        /* بدنه چت و حباب‌های پیام */
+        .chat-body {
+            flex: 1;
+            padding: 20px 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-body::-webkit-scrollbar-thumb {
+            background: rgba(255, 117, 160, 0.3);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            animation: fadeIn 0.4s ease forwards;
+            position: relative;
+        }
+
+        .message.received {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            align-self: flex-start;
+            border-bottom-right-radius: 4px;
+            color: #e2e8f0;
+        }
+
+        .message.sent {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            align-self: flex-end;
+            border-bottom-left-radius: 4px;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(225, 29, 72, 0.3);
+        }
+
+        .time {
+            font-size: 0.65rem;
+            opacity: 0.6;
+            margin-top: 4px;
+            text-align: left;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* فوتر و دکمه شروع */
+        .chat-footer {
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+
+        .start-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #ff4b72, #ff75a0);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255, 75, 114, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .start-btn:active {
+            transform: scale(0.98);
         }
     </style>
 </head>
 <body>
 
-    <div class="stars"></div>
-
-    <!-- موزیک باکلام عاشقانه مگاهیت -->
     <audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/11/06/audio_c3e23249eb.mp3?filename=romantic-love-song-125018.mp3"></audio>
 
-    <div class="music-player" id="musicBtn" onclick="toggleMusic()">
-        🎵 <span id="musicText">پخش موزیک عاشقانه</span>
-    </div>
-
-    <!-- مرحله اول: تست چالش ورود -->
-    <div class="card" id="quizCard">
-        <h1>سلام آلما کوچولو! 💖</h1>
-        <p class="desc">قبل از اینکه قفل رمز راز امشبت باز بشه، باید به یه سوال مهم جواب بدی:<br><b>چقدر دوسم داری؟ 🥺</b></p>
-        
-        <div class="btn-container">
-            <button class="btn" onclick="startSurprise()">تا بی‌نهایت! 🚀❤️</button>
-            <button class="btn btn-no" id="noBtn" onmouseover="moveButton()" onclick="moveButton()">خیلی کم! 😜</button>
-        </div>
-    </div>
-
-    <!-- مرحله دوم: محتوای اصلی -->
-    <div class="card" id="mainContent">
-        <h1>چرا انقدر عاشقتم؟ 👑✨</h1>
-        <p class="desc" style="font-size: 0.85rem; margin-bottom: 15px;">شاید کیلومترها فاصله‌مون باشه، اما تک‌تک کلماتت به قلبم نزدیکه... اینم ۵۰ تا دلیلی که تو رو برام خاص‌ترین کردی!</p>
-        
-        <div class="action-bar">
-            <button class="btn btn-random" onclick="showRandom()">یک دلیل شانسی بهم بگو! 🎲</button>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="user-info">
+                <div class="avatar">👑</div>
+                <div class="user-details">
+                    <h2>آلما ❤️</h2>
+                    <div class="status">آنلاین و همیشه تو قلبت</div>
+                </div>
+            </div>
+            <button class="music-btn" onclick="toggleMusic()">🎵 موزیک</button>
         </div>
 
-        <div class="reasons-box" id="reasonsContainer"></div>
+        <div class="chat-body" id="chatBody">
+            <div class="message received">
+                سلام آلما کوچولو! ✨<br>
+                چون تنها راه‌ ارتباطی‌مون همین صفحه‌های چت بوده، این صفحه چت اختصاصی رو برات ساختم تا همیشه یادت بمونه چقدر برام عزیزی...
+                <div class="time">همین الان</div>
+            </div>
+        </div>
+
+        <div class="chat-footer" id="footerArea">
+            <button class="start-btn" onclick="startChat()">خوانش ۵۰ دلیل عاشق شدنم... 💌</button>
+        </div>
     </div>
 
     <script>
-        // دکمه فراری
-        function moveButton() {
-            const btn = document.getElementById('noBtn');
-            const x = Math.random() * (window.innerWidth - 120) - (window.innerWidth / 2 - 60);
-            const y = Math.random() * (window.innerHeight - 120) - (window.innerHeight / 2 - 60);
-            btn.style.transform = `translate(${x}px, ${y}px)`;
-        }
-
         const reasons = [
             "لحن قشنگ و مهربون ویس‌هات که کل روزمو می‌سازه 🎙️",
             "استیکرهای گوگولی که موقع خجالت کشیدن می‌فرستی 🙈",
@@ -251,7 +252,7 @@
             "لحظه‌هایی که همزمان به یک چیز فکر می‌کنیم و تایپش می‌کنیم 🔮",
             "اینکه همیشه بهترین همدم، رفیق و همه‌چیزِ منی 🤝",
             "وقتی عکس چیزهایی که دوست دارم رو برام پیدا می‌کنی 🎁",
-            "لحن جدی و گوگولیت وقتی داری نصیمتم می‌کنی 🤓",
+            "لحن جدی و گوگولیت وقتی داری نصیحتم می‌کنی 🤓",
             "قلب پاک، مهربون و بی‌کینه‌ای که داری 🤍",
             "اینکه هر روز که می‌گذره بیشتر از دیروز برام جذابی 🌹",
             "وقتی توی ویس برام شعر یا آهنگ می‌خونی 🎤",
@@ -267,46 +268,33 @@
             "و از همه مهم‌تر... اینکه تو «آلما»ی منی و هیچکس جاتو نمی‌گیره! ❤️"
         ];
 
-        function startSurprise() {
-            // انیمیشن آتش‌بازی Confetti
-            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-            
-            // پخش موزیک
+        function startChat() {
             const music = document.getElementById('bgMusic');
-            music.play().catch(e => console.log('Autoplay blocked'));
-            document.getElementById('musicText').innerText = 'درحال پخش... 🎵';
+            music.play().catch(e => console.log('Music blocked'));
 
-            // تعویض کارت‌ها
-            document.getElementById('quizCard').style.display = 'none';
-            const main = document.getElementById('mainContent');
-            main.style.display = 'block';
+            document.getElementById('footerArea').style.display = 'none';
+            const chatBody = document.getElementById('chatBody');
 
-            // نمایش تدریجی تمام موارد
-            const container = document.getElementById('reasonsContainer');
             reasons.forEach((reason, index) => {
                 setTimeout(() => {
-                    const card = document.createElement('div');
-                    card.className = 'reason-card';
-                    card.innerHTML = `<div class="reason-num">${index + 1}</div><div>${reason}</div>`;
-                    container.appendChild(card);
-                }, index * 120);
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = 'message sent';
+                    msgDiv.innerHTML = `
+                        <b>دلیل #${index + 1}:</b><br>${reason}
+                        <div class="time">ارسال شده با عشق ❤️</div>
+                    `;
+                    chatBody.appendChild(msgDiv);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                }, index * 250); // ارسال تدریجی پیام‌ها
             });
-        }
-
-        function showRandom() {
-            const randomIndex = Math.floor(Math.random() * reasons.length);
-            alert(`🎲 دلیل شماره ${randomIndex + 1}:\n\n"${reasons[randomIndex]}"`);
-            confetti({ particleCount: 40, spread: 50 });
         }
 
         function toggleMusic() {
             const music = document.getElementById('bgMusic');
             if (music.paused) {
                 music.play();
-                document.getElementById('musicText').innerText = 'درحال پخش... 🎵';
             } else {
                 music.pause();
-                document.getElementById('musicText').innerText = 'پخش موزیک';
             }
         }
     </script>
