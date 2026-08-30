@@ -3,195 +3,233 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>چرا عاشقتم؟ ✨</title>
-    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <title>راز اختصاصی آلما 🎁✨</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+    <!-- کتابخانه آتش‌بازی و Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Vazirmatn', sans-serif;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+        
         body {
-            background: linear-gradient(135deg, #ffe6e8 0%, #fff1f3 50%, #f0e6ff 100%);
+            background: #0f0c20;
+            background: radial-gradient(circle, #2c1654 0%, #0f0c20 100%);
+            color: #fff;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             overflow-x: hidden;
             position: relative;
-            color: #4a4a4a;
         }
 
-        /* شناور شدن قلب‌ها در پس‌زمینه */
-        .heart-bg {
+        /* پس‌زمینه ستاره‌ای و نئونی */
+        .stars {
             position: fixed;
-            top: -10vh;
-            font-size: 1.5rem;
-            animation: fall 6s linear infinite;
-            z-index: 0;
-            opacity: 0.6;
+            top: 0; left: 0; width: 100%; height: 100%;
             pointer-events: none;
+            z-index: 1;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0.4;
         }
 
-        @keyframes fall {
-            to {
-                transform: translateY(115vh) rotate(360deg);
-            }
-        }
-
-        .container {
+        .card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 105, 180, 0.3);
+            border-radius: 30px;
+            padding: 35px 25px;
             width: 90%;
-            max-width: 650px;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(15px);
-            border-radius: 25px;
-            padding: 30px 20px;
-            box-shadow: 0 15px 35px rgba(255, 154, 162, 0.25);
+            max-width: 550px;
             text-align: center;
-            border: 2px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 40px rgba(255, 20, 147, 0.25);
             z-index: 10;
             position: relative;
-            margin: 20px 0;
+            transition: all 0.5s ease;
         }
 
         h1 {
-            color: #ff4b72;
+            color: #ff75a0;
             font-size: 1.8rem;
             margin-bottom: 15px;
-            text-shadow: 0 2px 4px rgba(255, 75, 114, 0.15);
+            text-shadow: 0 0 15px rgba(255, 117, 160, 0.6);
         }
 
-        p.subtitle {
+        p.desc {
             font-size: 1rem;
-            color: #666;
+            color: #d1d1d1;
+            line-height: 1.7;
             margin-bottom: 25px;
-            line-height: 1.6;
         }
 
-        .btn-start {
-            background: linear-gradient(45deg, #ff6b8b, #ff8e9e);
+        /* دکمه‌های بازی اولیه */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            position: relative;
+            min-height: 60px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff2a75, #ff6098);
             color: white;
             border: none;
             padding: 14px 28px;
-            font-size: 1.1rem;
+            font-size: 1rem;
+            font-weight: bold;
             border-radius: 50px;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(255, 107, 139, 0.35);
-            transition: all 0.3s ease;
-            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(255, 42, 117, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .btn-start:hover {
-            transform: translateY(-3px) scale(1.03);
-            box-shadow: 0 12px 25px rgba(255, 107, 139, 0.45);
+        .btn:active { transform: scale(0.95); }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.15);
+            color: #bbb;
+            position: absolute;
+            transition: all 0.2s ease;
         }
 
-        .reasons-list {
-            display: none;
-            margin-top: 25px;
-            max-height: 60vh;
+        /* بخش اصلی دلایل */
+        #mainContent { display: none; }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-random {
+            background: linear-gradient(45deg, #7b2cbf, #9d4edd);
+            padding: 10px 20px;
+            font-size: 0.9rem;
+        }
+
+        .reasons-box {
+            max-height: 55vh;
             overflow-y: auto;
-            padding-left: 5px;
             padding-right: 5px;
-            text-align: right;
+            margin-top: 15px;
         }
 
-        .reasons-list::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .reasons-list::-webkit-scrollbar-thumb {
-            background: #ffb3c1;
-            border-radius: 10px;
-        }
+        .reasons-box::-webkit-scrollbar { width: 5px; }
+        .reasons-box::-webkit-scrollbar-thumb { background: #ff75a0; border-radius: 10px; }
 
         .reason-card {
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 15px;
             margin-bottom: 12px;
-            border-right: 5px solid #ff6b8b;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border-right: 4px solid #ff75a0;
+            text-align: right;
             display: flex;
             align-items: center;
             gap: 12px;
-            animation: fadeIn 0.5s ease forwards;
+            animation: popup 0.4s ease forwards;
             font-size: 0.95rem;
-            line-height: 1.5;
-            color: #333;
+            line-height: 1.6;
         }
 
         .reason-num {
-            background: #ffe6eb;
-            color: #ff4b72;
+            background: rgba(255, 117, 160, 0.2);
+            color: #ff75a0;
             font-weight: bold;
             border-radius: 50%;
-            width: 28px;
-            height: 28px;
+            width: 32px;
+            height: 32px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
             flex-shrink: 0;
+            font-size: 0.85rem;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes popup {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
         }
 
-        .music-control {
+        .music-player {
             position: fixed;
-            bottom: 15px;
-            left: 15px;
-            background: rgba(255, 255, 255, 0.9);
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             padding: 8px 15px;
             border-radius: 30px;
             font-size: 0.8rem;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             z-index: 100;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-    <audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3"></audio>
+    <div class="stars"></div>
 
-    <div class="music-control" id="musicBadge" style="display:none;">
-        🎵 در حال پخش موزیک...
+    <!-- موزیک باکلام عاشقانه مگاهیت -->
+    <audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/11/06/audio_c3e23249eb.mp3?filename=romantic-love-song-125018.mp3"></audio>
+
+    <div class="music-player" id="musicBtn" onclick="toggleMusic()">
+        🎵 <span id="musicText">پخش موزیک عاشقانه</span>
     </div>
 
-    <div class="container">
-        <h1>آلما کوچولوی من... ❤️</h1>
-        <p class="subtitle">شاید فرسنگ‌ها از هم دور باشیم و هنوز از نزدیک دستاتو نگرفته باشم، اما قلبم هر روز بهت نزدیک‌تر می‌شه... روی دکمه زیر بزن تا بفهمی چرا انقدر عاشقتم!</p>
+    <!-- مرحله اول: تست چالش ورود -->
+    <div class="card" id="quizCard">
+        <h1>سلام آلما کوچولو! 💖</h1>
+        <p class="desc">قبل از اینکه قفل رمز راز امشبت باز بشه، باید به یه سوال مهم جواب بدی:<br><b>چقدر دوسم داری؟ 🥺</b></p>
         
-        <button class="btn-start" onclick="showReasons()">کلیک کن تا ۵۰ تا دلیلشو ببینی ✨</button>
+        <div class="btn-container">
+            <button class="btn" onclick="startSurprise()">تا بی‌نهایت! 🚀❤️</button>
+            <button class="btn btn-no" id="noBtn" onmouseover="moveButton()" onclick="moveButton()">خیلی کم! 😜</button>
+        </div>
+    </div>
 
-        <div class="reasons-list" id="reasonsContainer"></div>
+    <!-- مرحله دوم: محتوای اصلی -->
+    <div class="card" id="mainContent">
+        <h1>چرا انقدر عاشقتم؟ 👑✨</h1>
+        <p class="desc" style="font-size: 0.85rem; margin-bottom: 15px;">شاید کیلومترها فاصله‌مون باشه، اما تک‌تک کلماتت به قلبم نزدیکه... اینم ۵۰ تا دلیلی که تو رو برام خاص‌ترین کردی!</p>
+        
+        <div class="action-bar">
+            <button class="btn btn-random" onclick="showRandom()">یک دلیل شانسی بهم بگو! 🎲</button>
+        </div>
+
+        <div class="reasons-box" id="reasonsContainer"></div>
     </div>
 
     <script>
+        // دکمه فراری
+        function moveButton() {
+            const btn = document.getElementById('noBtn');
+            const x = Math.random() * (window.innerWidth - 120) - (window.innerWidth / 2 - 60);
+            const y = Math.random() * (window.innerHeight - 120) - (window.innerHeight / 2 - 60);
+            btn.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
         const reasons = [
             "لحن قشنگ و مهربون ویس‌هات که کل روزمو می‌سازه 🎙️",
             "استیکرهای گوگولی که موقع خجالت کشیدن می‌فرستی 🙈",
-            "حتی وقتی آنلاینی و دیر جواب می‌دی بازم دلم برات پر می‌کشه 💭",
-
-            "وقتی از اتفاقات روزمره‌ت برام ویس‌های طولانی می‌فرستی 🎧",
+            "حتی وقتی دیر جواب می‌دی بازم ذوق دیدن اسمت رو دارم 💭",
+            "تا دیروقت بیدار موندنامون توی چت و حرف زدن از همه‌چی 🌙",
+            "وقتی از اتفاقات ساده روزمره‌ت برام ویس‌های طولانی می‌فرستی 🎧",
             "حس امنیت عجیبی که با کلمه‌هات بهم می‌دی 🛡️",
             "لحظه‌ای که می‌بینم داری تایپ می‌کنی و منتظر پیامتم ⏳",
             "مهربونیِ بی‌حد و مرزت توی تک‌تک جمله‌هات 🌸",
-            "عکس‌هایی که بی‌مقدمه از روزت و خودت برام می‌فرستی 📸",
+            "عکس‌هایی که بی‌مقدمه از روزت برام می‌فرستی 📸",
             "خنده‌ها و شیطنت‌های بامزه‌ت توی ویس‌ها 😂",
             "وقتی با ذوق درباره رویات و آرزوهات برام حرف می‌زنی 🌟",
             "حمایت‌هات وقتی بی‌حوصله‌ام یا روز بدی داشتم 🫂",
             "ایموجی‌های خاصی که فقط خودت بلدی اونجوری استفاده کنی 💌",
             "اینکه اولین و قشنگ‌ترین پیام هر روزم از طرف توئه ☀️",
-            "اینکه حتی از پشت صفحه گوشی هم می‌تونی حالمو خوب کنی 📱",
+            "اینکه حتی از پشت صفحه گوشی هم می‌تونی حالمو عالی کنی 📱",
             "صبر و حوصله بی‌نظیری که موقع حرف زدن باهام داری 🕊️",
             "طرز فکر قشنگ و متفاوتت درباره همه‌چیز 🧠✨",
             "وقتی یهویی بی‌مقدمه می‌نویسی «دلم برات تنگ شده» 🥺",
@@ -199,9 +237,9 @@
             "وقتی با دقت به تمام حرفام و غرغرهام گوش می‌دی 💖",
             "برنامه‌ریزی هامون برای روزی که بالاخره همدیگه‌رو می‌بینیم ✈️",
             "اینکه چقدر خاصی و شبیه هیچکس دیگه‌ای نیستی 💎",
-            "چت کردن با تو که تنها کارِ تکرارینشدنی و شیرین دنیاست 🍭",
+            "چت کردن با تو که تنها کارِ تکرارینشدنی دنیاست 🍭",
             "وقتی نگرانم می‌شی و حواست به همه‌چیزم هست 🩺",
-            
+            "سلیقه قشنگت توی موزیک‌هایی که برام می‌فرستی 🎼",
             "حس لمس قلبت حتی از فاصله‌های خیلی دور 🌌",
             "وقتی واسه‌م متن‌های طولانی و دلی می‌نویسی 📜",
             "کل‌کل‌ها و شوخی‌های بامزه و اختصاصیمون 🤪",
@@ -212,65 +250,65 @@
             "وقتی از کوچک‌ترین جزئیات روزت برام تعریف می‌کنی 📝",
             "لحظه‌هایی که همزمان به یک چیز فکر می‌کنیم و تایپش می‌کنیم 🔮",
             "اینکه همیشه بهترین همدم، رفیق و همه‌چیزِ منی 🤝",
-            "وقتی عکس چیزهایی که دوست دارم رو برام پیدا می‌کنی و می‌فرستی 🎁",
-            "لحن جدی و گوگولیت وقتی داری نصیحتم می‌کنی 🤓",
+            "وقتی عکس چیزهایی که دوست دارم رو برام پیدا می‌کنی 🎁",
+            "لحن جدی و گوگولیت وقتی داری نصیمتم می‌کنی 🤓",
             "قلب پاک، مهربون و بی‌کینه‌ای که داری 🤍",
             "اینکه هر روز که می‌گذره بیشتر از دیروز برام جذابی 🌹",
-            "وقتی توی ویس برام شعر یا اهنگ می‌خونی 🎤",
+            "وقتی توی ویس برام شعر یا آهنگ می‌خونی 🎤",
             "حس خاص بودن وقتی تمام توجّهت فقط مال منه 👑",
             "چشمای قشنگت توی عکس‌هایی که برام می‌فرستی 👀✨",
             "اینکه کنار تو خودِ واقعی‌مم و نیازی به تظاهر نیست 🎭",
             "وفاداری و حس اعتمادی که بهم می‌دی 🏰",
-            "لحظاتی که با هم همزمان یک فیلم یا موزیک رو گوش می‌دیم 🎬",
-            "ذوق کردنهات وقتی برات یه سوپرایز یا کد جدید می‌فرستم 💌",
-            "لبخندی که موقع دیدن اسمت روی صفحه گوشیم رو لبم میاد 🌾",
+            "لحظاتی که همزمان یک فیلم یا موزیک رو با هم گوش می‌دیم 🎬",
+            "ذوق کردنهات وقتی برات یه سوپرایز جدید می‌فرستم 💌",
+            "لبخندی که موقع دیدن اسمت روی صفحه گوشیم میاد 🌾",
             "تمام رویابافی‌های قشنگ دو نفره‌مون برای آینده 🏰",
-            "اینکه با اومدنت به زندگیم همه‌چیز قشنگ‌تر و رنگی‌تر شد 🌈",
-            "و از همه مهم‌تر... اینکه تو «آلما»ی منی و هیچکس تو دنیا جاتو نمی‌گیره! ❤️"
+            "اینکه با اومدنت به زندگیم همه‌چیز قشنگ‌تر شد 🌈",
+            "و از همه مهم‌تر... اینکه تو «آلما»ی منی و هیچکس جاتو نمی‌گیره! ❤️"
         ];
 
-        function showReasons() {
-            const container = document.getElementById('reasonsContainer');
-            const btn = document.querySelector('.btn-start');
-            const music = document.getElementById('bgMusic');
-            const musicBadge = document.getElementById('musicBadge');
-
+        function startSurprise() {
+            // انیمیشن آتش‌بازی Confetti
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            
             // پخش موزیک
-            music.play().catch(e => console.log("Music play blocked"));
-            musicBadge.style.display = 'flex';
+            const music = document.getElementById('bgMusic');
+            music.play().catch(e => console.log('Autoplay blocked'));
+            document.getElementById('musicText').innerText = 'درحال پخش... 🎵';
 
-            btn.style.display = 'none';
-            container.style.display = 'block';
+            // تعویض کارت‌ها
+            document.getElementById('quizCard').style.display = 'none';
+            const main = document.getElementById('mainContent');
+            main.style.display = 'block';
 
+            // نمایش تدریجی تمام موارد
+            const container = document.getElementById('reasonsContainer');
             reasons.forEach((reason, index) => {
                 setTimeout(() => {
                     const card = document.createElement('div');
                     card.className = 'reason-card';
-                    card.innerHTML = `
-                        <div class="reason-num">${index + 1}</div>
-                        <div>${reason}</div>
-                    `;
+                    card.innerHTML = `<div class="reason-num">${index + 1}</div><div>${reason}</div>`;
                     container.appendChild(card);
-                    container.scrollTop = container.scrollHeight;
-                }, index * 150); // افکت انیمیشنی ظاهر شدن تک تک موارد
+                }, index * 120);
             });
         }
 
-        // ایجاد انیمیشن باران قلب در پس‌زمینه
-        function createHeart() {
-            const heart = document.createElement('div');
-            heart.classList.add('heart-bg');
-            heart.innerHTML = ['🌸', '💖', '✨', '💕', 'پرنسس'][Math.floor(Math.random() * 5)];
-            heart.style.left = Math.random() * 100 + 'vw';
-            heart.style.animationDuration = Math.random() * 3 + 4 + 's';
-            document.body.appendChild(heart);
-
-            setTimeout(() => {
-                heart.remove();
-            }, 6000);
+        function showRandom() {
+            const randomIndex = Math.floor(Math.random() * reasons.length);
+            alert(`🎲 دلیل شماره ${randomIndex + 1}:\n\n"${reasons[randomIndex]}"`);
+            confetti({ particleCount: 40, spread: 50 });
         }
 
-        setInterval(createHeart, 400);
+        function toggleMusic() {
+            const music = document.getElementById('bgMusic');
+            if (music.paused) {
+                music.play();
+                document.getElementById('musicText').innerText = 'درحال پخش... 🎵';
+            } else {
+                music.pause();
+                document.getElementById('musicText').innerText = 'پخش موزیک';
+            }
+        }
     </script>
 </body>
 </html>
