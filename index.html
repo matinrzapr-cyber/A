@@ -1,345 +1,404 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>For Alma ❤️</title>
-
-<style>
-
-*{
-box-sizing:border-box;
-}
-
-body{
-margin:0;
-height:100vh;
-overflow:hidden;
-font-family:tahoma;
-color:white;
-background:#02000b;
-}
-
-
-/* صفحه اول */
-
-#welcome{
-height:100vh;
-display:flex;
-justify-content:center;
-align-items:center;
-background:
-radial-gradient(circle,#4b1b65,#02000b);
-text-align:center;
-}
-
-
-.box{
-background:#ffffff15;
-padding:35px;
-border-radius:25px;
-backdrop-filter:blur(10px);
-max-width:450px;
-line-height:2;
-}
-
-
-h1{
-font-size:40px;
-color:#ffd1e8;
-}
-
-
-button{
-background:#ff4f9a;
-color:white;
-border:none;
-padding:15px 30px;
-border-radius:30px;
-font-size:18px;
-cursor:pointer;
-}
-
-
-
-/* کهکشان */
-
-#galaxy{
-display:none;
-height:100vh;
-position:relative;
-overflow:hidden;
-background:
-radial-gradient(circle at center,#35105c,#02000b);
-}
-
-
-
-.star{
-position:absolute;
-width:3px;
-height:3px;
-background:white;
-border-radius:50%;
-animation:twinkle 3s infinite;
-}
-
-
-@keyframes twinkle{
-
-50%{
-opacity:.2;
-transform:scale(2);
-}
-
-}
-
-
-
-/* قلب */
-
-.heart{
-
-position:absolute;
-top:50%;
-left:50%;
-transform:translate(-50%,-50%);
-
-font-size:150px;
-
-filter:
-drop-shadow(0 0 30px pink);
-
-animation:beat 2s infinite;
-
-text-align:center;
-
-}
-
-
-.heart span{
-
-display:block;
-font-size:30px;
-
-}
-
-
-
-@keyframes beat{
-
-50%{
-transform:
-translate(-50%,-50%)
-scale(1.15);
-}
-
-}
-
-
-
-/* نوشته ها */
-
-
-.word{
-
-position:absolute;
-color:#ffd8ef;
-font-size:18px;
-animation:move 6s infinite alternate;
-
-}
-
-
-
-@keyframes move{
-
-from{
-transform:translateY(0);
-}
-
-to{
-transform:translateY(-30px);
-}
-
-}
-
-
-
-.music{
-
-position:absolute;
-bottom:30px;
-right:30px;
-
-background:#ffffff20;
-
-}
-
-
-
-</style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eye.html - alma</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #fff;
+      font-family: "Courier New", Courier, monospace;
+      overflow: hidden;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      transition: opacity 0.6s ease;
+    }
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .btn {
+      background: transparent;
+      color: #ff4d7d;
+      border: 1px solid #ff4d7d;
+      padding: 14px 36px;
+      font-size: 18px;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 6px;
+      letter-spacing: 1px;
+      box-shadow: 0 0 22px rgba(255, 77, 125, 0.4);
+      transition: all 0.25s ease;
+    }
+    .btn:hover {
+      background: #ff4d7d;
+      color: #000;
+      box-shadow: 0 0 40px rgba(255, 77, 125, 0.85);
+    }
+    .hint {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #aaa;
+      text-align: center;
+      line-height: 1.8;
+    }
+    #controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      gap: 10px;
+      opacity: 0.65;
+      transition: opacity 0.3s;
+    }
+    #controls:hover { opacity: 1; }
+    #controls button {
+      background: rgba(0,0,0,0.7);
+      color: #ddd;
+      border: 1px solid #444;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    #controls.hide-ui { opacity: 0; pointer-events: none; }
+  </style>
 </head>
-
-
 <body>
 
+<canvas id="scene"></canvas>
 
-<div id="welcome">
-
-<div class="box">
-
-<h1>
-صبح بخیر آلما ❤️
-</h1>
-
-
-<p>
-بچهعع... صبح شده ☀️
-</p>
-
-
-<p>
-امیدوارم امروزت پر از لبخند و اتفاقای خوب باشه.
-</p>
-
-
-<p>
-فقط خواستم اول صبح بهت یادآوری کنم
-که یه نفر اینجاست که خیلی دوستت داره
-و دورت می‌گرده ❤️
-</p>
-
-
-<button onclick="enter()">
-بیا بریم دنیای خودمون ✨
-</button>
-
-
+<div id="overlay">
+  <button class="btn" id="startBtn">▶ شروع انیمیشن</button>
+  <div class="hint">
+    برای مخفی کردن دکمه‌ها هنگام فیلم‌برداری کلید <b>H</b> را بزنید.
+  </div>
 </div>
 
+<div id="controls">
+  <button id="replayBtn">پخش مجدد</button>
+  <button id="targetBtn">تنظیم دستی چشم</button>
+  <button id="hideBtn">مخفی کردن (H)</button>
 </div>
-
-
-
-
-
-<div id="galaxy">
-
-
-<div class="heart">
-
-❤️
-
-<span>
-Alma
-</span>
-
-</div>
-
-
-
-<div class="word" style="top:15%;left:10%">
-I Love You Alma ❤️
-</div>
-
-
-<div class="word" style="top:25%;right:10%">
-دوستت دارم آلما ✨
-</div>
-
-
-<div class="word" style="bottom:20%;left:15%">
-My Universe 🌙
-</div>
-
-
-<div class="word" style="bottom:15%;right:20%">
-زندگیم ❤️
-</div>
-
-
-<div class="word" style="top:50%;left:5%">
-کوچولوم
-</div>
-
-
-<div class="word" style="top:45%;right:5%">
-دختر خوبم
-</div>
-
-
-<div class="word" style="bottom:35%;left:45%">
-دورت بگردم ❤️
-</div>
-
-
-<button class="music" onclick="music()">
-🎵
-</button>
-
-
-<audio id="song" loop>
-</audio>
-
-
-
-</div>
-
-
-
-
 
 <script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('startBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const targetBtn = document.getElementById('targetBtn');
+  const hideBtn = document.getElementById('hideBtn');
+  const controls = document.getElementById('controls');
 
+  let W = 0, H = 0;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
 
-function enter(){
+  let eyeTarget = { x: 0.495, y: 0.495 };
+  let settingTarget = false;
 
-document.getElementById("welcome").style.display="none";
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = "فایل_عکس_را_اینجا_بنویس.jpg";
 
-document.getElementById("galaxy").style.display="block";
+  let asciiLines = [];
+  let imgLoaded = false;
+  const ASCII_CHARS = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
 
+  function buildAscii() {
+    if (!img.complete || img.naturalWidth === 0) return;
+    const off = document.createElement('canvas');
+    const cols = 165;
+    const rows = Math.floor((img.naturalHeight / img.naturalWidth) * cols * 0.52);
+    off.width = cols;
+    off.height = rows;
+    const octx = off.getContext('2d');
+    octx.drawImage(img, 0, 0, cols, rows);
+    const data = octx.getImageData(0, 0, cols, rows).data;
 
-createStars();
+    asciiLines = [];
+    for (let y = 0; y < rows; y++) {
+      let line = "";
+      for (let x = 0; x < cols; x++) {
+        const idx = (y * cols + x) * 4;
+        const r = data[idx], g = data[idx+1], b = data[idx+2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const ci = Math.floor((lum / 255) * (ASCII_CHARS.length - 1));
+        line += ASCII_CHARS[ci];
+      }
+      asciiLines.push(line);
+    }
+    imgLoaded = true;
+  }
+  img.onload = buildAscii;
 
-}
+  const stars = Array.from({ length: 220 }, () => ({
+    x: (Math.random() - 0.5) * 2.2,
+    y: (Math.random() - 0.5) * 2.2,
+    size: Math.random() * 1.9 + 0.4,
+    alpha: Math.random(),
+    speed: Math.random() * 2 + 1
+  }));
 
+  const heartPoints = [];
+  function generateHeartWordPoints() {
+    heartPoints.length = 0;
+    const word = "alma ";
+    let wi = 0;
+    for (let py = -1.25; py <= 1.25; py += 0.085) {
+      for (let px = -1.35; px <= 1.35; px += 0.06) {
+        const x = px;
+        const y = -py;
+        const val = Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y;
+        if (val <= 0) {
+          heartPoints.push({
+            x: px,
+            y: py,
+            ch: word[wi % word.length],
+            dist: Math.sqrt(x * x + y * y)
+          });
+          wi++;
+        }
+      }
+    }
+  }
+  generateHeartWordPoints();
 
+  const introCode = [
+    "<!DOCTYPE html>",
+    "<html lang='en'>",
+    "<head><title>eye.html</title></head>",
+    "<body style='background:#000;'>",
+    "  const target = 'iris_right';",
+    "  const secret = 'alma';",
+    "  function renderEyeMatrix(pixels) {",
+    "    return pixels.map(p => mapLumToAscii(p));",
+    "  }",
+    "  function zoomIntoSoul(scale) {",
+    "    if (scale > 14.0) revealHeart(secret);",
+    "  }",
+    "  // Optical scanner initialized...",
+    "  // Locking on eye center...",
+    "  // Running zoom sequence...",
+    "</body>",
+    "</html>"
+  ];
 
+  let startTime = 0;
+  let running = false;
+  let rafId = null;
 
-function createStars(){
+  function drawIntro(elapsed) {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
 
-let galaxy=document.getElementById("galaxy");
+    ctx.fillStyle = "#2ecc71";
+    ctx.font = `${Math.max(12, Math.floor(W / 65))}px Courier New`;
+    const scrollY = elapsed * 145;
+    const lineH = 26;
+    for (let r = 0; r < 5; r++) {
+      for (let i = 0; i < introCode.length; i++) {
+        const y = 90 + (r * introCode.length + i) * lineH - scrollY;
+        if (y > -30 && y < H + 30) {
+          ctx.globalAlpha = Math.max(0.15, 1 - Math.abs(y - H / 2) / (H * 0.6));
+          ctx.fillText(introCode[i], 30, y);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
 
+  function drawAsciiEye(zoom, fadeOut) {
+    ctx.save();
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
 
-for(let i=0;i<150;i++){
+    const tx = W * eyeTarget.x;
+    const ty = H * eyeTarget.y;
 
-let s=document.createElement("div");
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-tx, -ty);
 
-s.className="star";
+    ctx.globalAlpha = Math.max(0, 1 - fadeOut);
 
+    if (imgLoaded && asciiLines.length > 0) {
+      const rows = asciiLines.length;
+      const cols = asciiLines[0].length;
+      const cellW = W / cols;
+      const cellH = (H / rows) * 0.92;
+      const fontSize = Math.max(6, Math.min(cellW * 1.45, cellH * 1.15));
 
-s.style.left=Math.random()*100+"%";
+      ctx.font = `${fontSize}px Courier New`;
+      ctx.fillStyle = "#dff6ff";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
 
-s.style.top=Math.random()*100+"%";
+      const offsetY = (H - rows * cellH) / 2;
+      for (let r = 0; r < rows; r++) {
+        ctx.fillText(asciiLines[r], 0, offsetY + r * cellH);
+      }
+    } else if (img.complete) {
+      ctx.drawImage(img, 0, 0, W, H);
+    }
 
-s.style.animationDelay=Math.random()*3+"s";
+    ctx.restore();
+  }
 
+  function drawAlmaHeart(progress, t) {
+    ctx.save();
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
 
-galaxy.appendChild(s);
+    for (const s of stars) {
+      const twinkle = 0.35 + 0.65 * Math.sin(t * s.speed + s.alpha * 10);
+      const sx = W / 2 + s.x * (W * 0.6);
+      const sy = H / 2 + s.y * (H * 0.6);
+      ctx.fillStyle = `rgba(255, 225, 240, ${twinkle * progress})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
+    const beat = 1 + Math.sin(t * 5.2) * 0.045;
+    const baseScale = Math.min(W, H) * 0.25 * (0.12 + 0.88 * easeOutCubic(progress)) * beat;
 
-}
+    ctx.translate(W / 2, H / 2);
 
-}
+    const grad = ctx.createRadialGradient(0, 0, baseScale * 0.1, 0, 0, baseScale * 1.65);
+    grad.addColorStop(0, `rgba(255, 45, 105, ${0.42 * progress})`);
+    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, baseScale * 1.65, 0, Math.PI * 2);
+    ctx.fill();
 
+    const fontSize = Math.max(7, Math.floor(baseScale * 0.068));
+    ctx.font = `bold ${fontSize}px Courier New`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
+    for (const pt of heartPoints) {
+      const px = pt.x * baseScale;
+      const py = pt.y * baseScale;
+      const glow = 0.65 + 0.35 * Math.sin(t * 3 + pt.dist * 4);
+      ctx.fillStyle = `rgba(255, ${65 + Math.floor(glow * 55)}, ${115 + Math.floor(glow * 65)}, ${progress * glow})`;
+      ctx.fillText(pt.ch, px, py);
+    }
 
+    if (progress > 0.55) {
+      const alpha = (progress - 0.55) / 0.45;
+      ctx.globalAlpha = alpha;
+      ctx.font = `bold ${Math.max(22, Math.floor(baseScale * 0.22))}px Courier New`;
+      ctx.fillStyle = "#fff";
+      ctx.shadowColor = "#ff2e6d";
+      ctx.shadowBlur = 22;
+      ctx.fillText("alma", 0, 0);
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.restore();
+  }
+
+  function easeInCubic(t) { return t * t * t; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function loop(now) {
+    if (!running) return;
+    const elapsed = (now - startTime) / 1000;
+
+    if (settingTarget) {
+      drawAsciiEye(1, 0);
+      ctx.strokeStyle = "#ff4d7d";
+      ctx.lineWidth = 2;
+      const tx = W * eyeTarget.x, ty = H * eyeTarget.y;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(tx - 26, ty); ctx.lineTo(tx + 26, ty);
+      ctx.moveTo(tx, ty - 26); ctx.lineTo(tx, ty + 26);
+      ctx.stroke();
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+
+    if (elapsed < 3.0) {
+      drawIntro(elapsed);
+    } else if (elapsed < 12.5) {
+      const p = (elapsed - 3.0) / 9.5;
+      const zoom = 1 + easeInCubic(p) * 19;
+      const fadeOut = p > 0.72 ? (p - 0.72) / 0.28 : 0;
+      drawAsciiEye(zoom, fadeOut);
+    } else {
+      const p = Math.min(1, (elapsed - 12.5) / 3.0);
+      drawAlmaHeart(p, elapsed);
+    }
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function startExperience() {
+    overlay.classList.add('hidden');
+    settingTarget = false;
+    startTime = performance.now();
+    running = true;
+
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener('click', startExperience);
+  replayBtn.addEventListener('click', startExperience);
+
+  targetBtn.addEventListener('click', () => {
+    settingTarget = !settingTarget;
+    targetBtn.textContent = settingTarget ? "روی چشم کلیک کنید" : "تنظیم دستی چشم";
+  });
+
+  canvas.addEventListener('click', (e) => {
+    if (!settingTarget) return;
+    eyeTarget.x = e.clientX / W;
+    eyeTarget.y = e.clientY / H;
+    settingTarget = false;
+    targetBtn.textContent = "تنظیم دستی چشم";
+    startExperience();
+  });
+
+  hideBtn.addEventListener('click', () => controls.classList.toggle('hide-ui'));
+  window.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'h' || e.key === 'Escape') {
+      controls.classList.toggle('hide-ui');
+    }
+  });
+})();
 </script>
-
-
 </body>
-
 </html>
