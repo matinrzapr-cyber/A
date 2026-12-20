@@ -1,404 +1,968 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>eye.html - alma</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #000;
-      color: #fff;
-      font-family: "Courier New", Courier, monospace;
-      overflow: hidden;
-      user-select: none;
-    }
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-    #overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.92);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 20;
-      transition: opacity 0.6s ease;
-    }
-    #overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .btn {
-      background: transparent;
-      color: #ff4d7d;
-      border: 1px solid #ff4d7d;
-      padding: 14px 36px;
-      font-size: 18px;
-      font-family: inherit;
-      cursor: pointer;
-      border-radius: 6px;
-      letter-spacing: 1px;
-      box-shadow: 0 0 22px rgba(255, 77, 125, 0.4);
-      transition: all 0.25s ease;
-    }
-    .btn:hover {
-      background: #ff4d7d;
-      color: #000;
-      box-shadow: 0 0 40px rgba(255, 77, 125, 0.85);
-    }
-    .hint {
-      margin-top: 16px;
-      font-size: 13px;
-      color: #aaa;
-      text-align: center;
-      line-height: 1.8;
-    }
-    #controls {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 15;
-      display: flex;
-      gap: 10px;
-      opacity: 0.65;
-      transition: opacity 0.3s;
-    }
-    #controls:hover { opacity: 1; }
-    #controls button {
-      background: rgba(0,0,0,0.7);
-      color: #ddd;
-      border: 1px solid #444;
-      padding: 6px 12px;
-      font-size: 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    #controls.hide-ui { opacity: 0; pointer-events: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eye.html — alma</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#000;
+  color:white;
+  font:14px Tahoma,Arial;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  height:100dvh;
+}
+
+canvas{
+  display:block;
+  max-width:100vw;
+  max-height:100dvh;
+  width:auto;
+  height:auto;
+  touch-action:none;
+}
+
+#panel,#tools{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:2;
+  text-align:center;
+}
+
+#panel{
+  bottom:12px;
+  width:min(94%,560px);
+  padding:16px;
+  background:#151019ef;
+  border:1px solid #553347;
+  border-radius:16px;
+}
+
+#tools{top:12px;white-space:nowrap}
+
+button,label,select{
+  display:inline-block;
+  background:#251822;
+  color:#ffc1dd;
+  border:1px solid #a55079;
+  border-radius:8px;
+  padding:8px 12px;
+  margin:3px;
+  cursor:pointer;
+  font:inherit;
+}
+
+button:disabled{opacity:.35}
+
+#start{
+  background:#ff4d8e;
+  color:#160611;
+  font-weight:bold;
+}
+
+#photo{display:none}
+#hint{line-height:1.75;color:#ffe0ef}
+.hidden{display:none!important}
+</style>
 </head>
+
 <body>
 
-<canvas id="scene"></canvas>
+<canvas id="scene" width="720" height="1280"></canvas>
 
-<div id="overlay">
-  <button class="btn" id="startBtn">▶ شروع انیمیشن</button>
-  <div class="hint">
-    برای مخفی کردن دکمه‌ها هنگام فیلم‌برداری کلید <b>H</b> را بزنید.
-  </div>
+<div id="panel">
+  <label for="photo">انتخاب عکس خودم</label>
+  <input id="photo" type="file" accept="image/*">
+
+  <select id="format">
+    <option value="vertical">عمودی ۹:۱۶</option>
+    <option value="horizontal">افقی ۱۶:۹</option>
+  </select>
+
+  <p id="hint">در حال آماده‌سازی عکس…</p>
+
+  <button id="outline" disabled>حذف دستی پس‌زمینه</button>
+  <button id="done" class="hidden">تأیید برش</button>
+  <button id="reset" disabled>تنظیم دوباره چشم</button>
+  <button id="start" disabled>▶ شروع</button>
+  <button id="record" disabled>ذخیره ویدیو</button>
 </div>
 
-<div id="controls">
-  <button id="replayBtn">پخش مجدد</button>
-  <button id="targetBtn">تنظیم دستی چشم</button>
-  <button id="hideBtn">مخفی کردن (H)</button>
+<div id="tools" class="hidden">
+  <button id="replay">پخش مجدد</button>
+  <button id="edit">تنظیمات</button>
 </div>
 
 <script>
-(() => {
-  const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d');
-  const overlay = document.getElementById('overlay');
-  const startBtn = document.getElementById('startBtn');
-  const replayBtn = document.getElementById('replayBtn');
-  const targetBtn = document.getElementById('targetBtn');
-  const hideBtn = document.getElementById('hideBtn');
-  const controls = document.getElementById('controls');
 
-  let W = 0, H = 0;
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
+const PHOTO = "IMG_20261220_100228.jpg";
+const WORD = "alma";
+const LENGTH = 18;
 
-  let eyeTarget = { x: 0.495, y: 0.495 };
-  let settingTarget = false;
+const $ = id => document.getElementById(id);
+const c = $("scene");
+const ctx = c.getContext("2d");
 
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.src = "IMG_20261220_100228.jpg";
+const make = () => document.createElement("canvas");
 
-  let asciiLines = [];
-  let imgLoaded = false;
-  const ASCII_CHARS = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+const raw = make();
+const subject = make();
+const moving = make();
+const tiny = make();
+const space = make();
 
-  function buildAscii() {
-    if (!img.complete || img.naturalWidth === 0) return;
-    const off = document.createElement('canvas');
-    const cols = 165;
-    const rows = Math.floor((img.naturalHeight / img.naturalWidth) * cols * 0.52);
-    off.width = cols;
-    off.height = rows;
-    const octx = off.getContext('2d');
-    octx.drawImage(img, 0, 0, cols, rows);
-    const data = octx.getImageData(0, 0, cols, rows).data;
+const rc = raw.getContext("2d");
+const pc = subject.getContext("2d",{willReadFrequently:true});
+const mc = moving.getContext("2d");
+const tc = tiny.getContext("2d",{willReadFrequently:true});
+const gc = space.getContext("2d");
 
-    asciiLines = [];
-    for (let y = 0; y < rows; y++) {
-      let line = "";
-      for (let x = 0; x < cols; x++) {
-        const idx = (y * cols + x) * 4;
-        const r = data[idx], g = data[idx+1], b = data[idx+2];
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        const ci = Math.floor((lum / 255) * (ASCII_CHARS.length - 1));
-        line += ASCII_CHARS[ci];
-      }
-      asciiLines.push(line);
-    }
-    imgLoaded = true;
-  }
-  img.onload = buildAscii;
+let W=720,H=1280,IW=0,IH=0;
+let pixels=null,eyes=[],points=[],drag=null;
+let stage="empty",maskReady=false,loaded=false;
+let startTime=0,raf=0,rec=null,loadID=0,lastGaze=99;
 
-  const stars = Array.from({ length: 220 }, () => ({
-    x: (Math.random() - 0.5) * 2.2,
-    y: (Math.random() - 0.5) * 2.2,
-    size: Math.random() * 1.9 + 0.4,
-    alpha: Math.random(),
-    speed: Math.random() * 2 + 1
-  }));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
 
-  const heartPoints = [];
-  function generateHeartWordPoints() {
-    heartPoints.length = 0;
-    const word = "alma ";
-    let wi = 0;
-    for (let py = -1.25; py <= 1.25; py += 0.085) {
-      for (let px = -1.35; px <= 1.35; px += 0.06) {
-        const x = px;
-        const y = -py;
-        const val = Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y;
-        if (val <= 0) {
-          heartPoints.push({
-            x: px,
-            y: py,
-            ch: word[wi % word.length],
-            dist: Math.sqrt(x * x + y * y)
-          });
-          wi++;
-        }
-      }
-    }
-  }
-  generateHeartWordPoints();
+const ease=t=>{
+  t=clamp(t,0,1);
+  return t*t*(3-2*t);
+};
 
-  const introCode = [
-    "<!DOCTYPE html>",
-    "<html lang='en'>",
-    "<head><title>eye.html</title></head>",
-    "<body style='background:#000;'>",
-    "  const target = 'iris_right';",
-    "  const secret = 'alma';",
-    "  function renderEyeMatrix(pixels) {",
-    "    return pixels.map(p => mapLumToAscii(p));",
-    "  }",
-    "  function zoomIntoSoul(scale) {",
-    "    if (scale > 14.0) revealHeart(secret);",
-    "  }",
-    "  // Optical scanner initialized...",
-    "  // Locking on eye center...",
-    "  // Running zoom sequence...",
-    "</body>",
-    "</html>"
-  ];
+const step=(a,b,t)=>ease((t-a)/(b-a));
+const fit=()=>Math.min(W/IW,H/IH);
 
-  let startTime = 0;
-  let running = false;
-  let rafId = null;
+function black(g=ctx){
+  g.fillStyle="#000";
+  g.fillRect(0,0,W,H);
+}
 
-  function drawIntro(elapsed) {
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
+function update(){
+  $("outline").disabled=!loaded;
+  $("reset").disabled=!maskReady||stage==="outline";
+  $("start").disabled=$("record").disabled=
+    !maskReady||!eyes.length||stage!=="eyes";
 
-    ctx.fillStyle = "#2ecc71";
-    ctx.font = `${Math.max(12, Math.floor(W / 65))}px Courier New`;
-    const scrollY = elapsed * 145;
-    const lineH = 26;
-    for (let r = 0; r < 5; r++) {
-      for (let i = 0; i < introCode.length; i++) {
-        const y = 90 + (r * introCode.length + i) * lineH - scrollY;
-        if (y > -30 && y < H + 30) {
-          ctx.globalAlpha = Math.max(0.15, 1 - Math.abs(y - H / 2) / (H * 0.6));
-          ctx.fillText(introCode[i], 30, y);
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
+  $("done").classList.toggle("hidden",stage!=="outline");
+  $("done").disabled=points.length<3;
+}
 
-  function drawAsciiEye(zoom, fadeOut) {
-    ctx.save();
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
+function preview(){
+  black();
+  if(!loaded)return;
 
-    const tx = W * eyeTarget.x;
-    const ty = H * eyeTarget.y;
+  const s=fit();
+  const ox=(W-IW*s)/2;
+  const oy=(H-IH*s)/2;
 
-    ctx.translate(W / 2, H / 2);
-    ctx.scale(zoom, zoom);
-    ctx.translate(-tx, -ty);
+  ctx.drawImage(
+    maskReady&&stage!=="outline"?subject:raw,
+    ox,oy,IW*s,IH*s
+  );
 
-    ctx.globalAlpha = Math.max(0, 1 - fadeOut);
-
-    if (imgLoaded && asciiLines.length > 0) {
-      const rows = asciiLines.length;
-      const cols = asciiLines[0].length;
-      const cellW = W / cols;
-      const cellH = (H / rows) * 0.92;
-      const fontSize = Math.max(6, Math.min(cellW * 1.45, cellH * 1.15));
-
-      ctx.font = `${fontSize}px Courier New`;
-      ctx.fillStyle = "#dff6ff";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-
-      const offsetY = (H - rows * cellH) / 2;
-      for (let r = 0; r < rows; r++) {
-        ctx.fillText(asciiLines[r], 0, offsetY + r * cellH);
-      }
-    } else if (img.complete) {
-      ctx.drawImage(img, 0, 0, W, H);
-    }
-
-    ctx.restore();
-  }
-
-  function drawAlmaHeart(progress, t) {
-    ctx.save();
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
-
-    for (const s of stars) {
-      const twinkle = 0.35 + 0.65 * Math.sin(t * s.speed + s.alpha * 10);
-      const sx = W / 2 + s.x * (W * 0.6);
-      const sy = H / 2 + s.y * (H * 0.6);
-      ctx.fillStyle = `rgba(255, 225, 240, ${twinkle * progress})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const beat = 1 + Math.sin(t * 5.2) * 0.045;
-    const baseScale = Math.min(W, H) * 0.25 * (0.12 + 0.88 * easeOutCubic(progress)) * beat;
-
-    ctx.translate(W / 2, H / 2);
-
-    const grad = ctx.createRadialGradient(0, 0, baseScale * 0.1, 0, 0, baseScale * 1.65);
-    grad.addColorStop(0, `rgba(255, 45, 105, ${0.42 * progress})`);
-    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = grad;
+  const mark=(p,i)=>{
+    ctx.strokeStyle=i===0?"#ff4d8e":"#5eeaff";
+    ctx.lineWidth=2;
     ctx.beginPath();
-    ctx.arc(0, 0, baseScale * 1.65, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(
+      ox+p.x*s,
+      oy+p.y*s,
+      Math.max(7,p.r*s),
+      0,Math.PI*2
+    );
+    ctx.stroke();
+  };
 
-    const fontSize = Math.max(7, Math.floor(baseScale * 0.068));
-    ctx.font = `bold ${fontSize}px Courier New`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    for (const pt of heartPoints) {
-      const px = pt.x * baseScale;
-      const py = pt.y * baseScale;
-      const glow = 0.65 + 0.35 * Math.sin(t * 3 + pt.dist * 4);
-      ctx.fillStyle = `rgba(255, ${65 + Math.floor(glow * 55)}, ${115 + Math.floor(glow * 65)}, ${progress * glow})`;
-      ctx.fillText(pt.ch, px, py);
-    }
-
-    if (progress > 0.55) {
-      const alpha = (progress - 0.55) / 0.45;
-      ctx.globalAlpha = alpha;
-      ctx.font = `bold ${Math.max(22, Math.floor(baseScale * 0.22))}px Courier New`;
-      ctx.fillStyle = "#fff";
-      ctx.shadowColor = "#ff2e6d";
-      ctx.shadowBlur = 22;
-      ctx.fillText("alma", 0, 0);
-      ctx.shadowBlur = 0;
-    }
-
-    ctx.restore();
+  if(stage==="eyes"){
+    eyes.forEach(mark);
+    if(drag)mark(drag,eyes.length);
   }
 
-  function easeInCubic(t) { return t * t * t; }
-  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  if(stage==="outline"&&points.length){
+    ctx.strokeStyle="#ff5c9d";
+    ctx.lineWidth=3;
+    ctx.beginPath();
 
-  function loop(now) {
-    if (!running) return;
-    const elapsed = (now - startTime) / 1000;
+    points.forEach((p,i)=>
+      i?ctx.lineTo(ox+p.x*s,oy+p.y*s):
+      ctx.moveTo(ox+p.x*s,oy+p.y*s)
+    );
 
-    if (settingTarget) {
-      drawAsciiEye(1, 0);
-      ctx.strokeStyle = "#ff4d7d";
-      ctx.lineWidth = 2;
-      const tx = W * eyeTarget.x, ty = H * eyeTarget.y;
-      ctx.beginPath();
-      ctx.arc(tx, ty, 18, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(tx - 26, ty); ctx.lineTo(tx + 26, ty);
-      ctx.moveTo(tx, ty - 26); ctx.lineTo(tx, ty + 26);
-      ctx.stroke();
-      rafId = requestAnimationFrame(loop);
-      return;
-    }
+    ctx.stroke();
+  }
+}
 
-    if (elapsed < 3.0) {
-      drawIntro(elapsed);
-    } else if (elapsed < 12.5) {
-      const p = (elapsed - 3.0) / 9.5;
-      const zoom = 1 + easeInCubic(p) * 19;
-      const fadeOut = p > 0.72 ? (p - 0.72) / 0.28 : 0;
-      drawAsciiEye(zoom, fadeOut);
-    } else {
-      const p = Math.min(1, (elapsed - 12.5) / 3.0);
-      drawAlmaHeart(p, elapsed);
-    }
+function resize(){
+  [W,H]=$("format").value==="horizontal"?
+    [1280,720]:[720,1280];
 
-    rafId = requestAnimationFrame(loop);
+  c.width=space.width=W;
+  c.height=space.height=H;
+
+  preview();
+}
+
+$("format").onchange=resize;
+
+function toPhoto(e){
+  const b=c.getBoundingClientRect();
+  const s=fit();
+
+  return {
+    x:((e.clientX-b.left)*W/b.width-W/2)/s+IW/2,
+    y:((e.clientY-b.top)*H/b.height-H/2)/s+IH/2
+  };
+}
+
+// حذف پس‌زمینه و مشکی کردن آن
+
+function ready(){
+
+  pc.globalCompositeOperation="destination-over";
+  pc.fillStyle="#000";
+  pc.fillRect(0,0,IW,IH);
+  pc.globalCompositeOperation="source-over";
+
+  pixels=pc.getImageData(0,0,IW,IH);
+
+  maskReady=true;
+  eyes=[];
+  stage="eyes";
+  lastGaze=99;
+
+  $("hint").textContent=
+    "مرکز مردمک چشم چپت را مشخص کن؛ از مرکز تا لبه عنبیه بکش.";
+
+  update();
+  preview();
+}
+
+let modelPromise;
+
+function getModel(){
+
+  if(!modelPromise){
+    modelPromise=new Promise((resolve,reject)=>{
+
+      const script=document.createElement("script");
+
+      script.src=
+        "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js";
+
+      script.onload=resolve;
+      script.onerror=reject;
+
+      document.head.appendChild(script);
+    });
   }
 
-  function startExperience() {
-    overlay.classList.add('hidden');
-    settingTarget = false;
-    startTime = performance.now();
-    running = true;
+  return modelPromise;
+}
 
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(loop);
+async function cutout(id){
+
+  let model;
+
+  try {
+
+    await Promise.race([
+      getModel(),
+      new Promise((_,no)=>
+        setTimeout(()=>no(Error("timeout")),18000)
+      )
+    ]);
+
+    if(id!==loadID||stage!=="loading")return;
+
+    model=new SelfieSegmentation({
+      locateFile:f=>
+        "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/"+f
+    });
+
+    model.setOptions({modelSelection:0});
+
+    const result=await Promise.race([
+
+      new Promise((yes,no)=>{
+        model.onResults(yes);
+        model.send({image:raw}).catch(no);
+      }),
+
+      new Promise((_,no)=>
+        setTimeout(()=>no(Error("timeout")),25000)
+      )
+
+    ]);
+
+    if(id!==loadID||stage!=="loading")return;
+
+    pc.clearRect(0,0,IW,IH);
+    pc.drawImage(result.segmentationMask,0,0,IW,IH);
+
+    pc.globalCompositeOperation="source-in";
+    pc.drawImage(raw,0,0);
+    pc.globalCompositeOperation="source-over";
+
+    const test=pc.getImageData(0,0,IW,IH).data;
+    let visible=0;
+
+    for(let i=3;i<test.length;i+=64)
+      if(test[i]>100)visible++;
+
+    if(visible<(IW*IH/16)*.01)
+      throw Error("empty mask");
+
+    ready();
+
+  }catch(e){
+
+    if(id!==loadID||stage!=="loading")return;
+
+    stage="outline";
+    points=[];
+
+    $("hint").textContent=
+      "دور خودت روی عکس چند نقطه بزن و تأیید برش را بزن.";
+
+    update();
+    preview();
+
+  }finally{
+
+    if(model){
+      try{await model.close()}catch(e){}
+    }
+  }
+}
+
+function load(blob){
+
+  const id=++loadID;
+  const url=URL.createObjectURL(blob);
+  const im=new Image();
+
+  im.onload=()=>{
+
+    URL.revokeObjectURL(url);
+    if(id!==loadID)return;
+
+    const k=Math.min(1,1400/Math.max(im.width,im.height));
+
+    IW=Math.max(1,Math.round(im.width*k));
+    IH=Math.max(1,Math.round(im.height*k));
+
+    for(const a of [raw,subject,moving]){
+      a.width=IW;
+      a.height=IH;
+    }
+
+    rc.drawImage(im,0,0,IW,IH);
+
+    loaded=true;
+    maskReady=false;
+    eyes=[];
+    points=[];
+    stage="loading";
+
+    $("hint").textContent=
+      "در حال جدا کردن تو از پس‌زمینه…";
+
+    update();
+    preview();
+    cutout(id);
+  };
+
+  im.onerror=()=>{
+    URL.revokeObjectURL(url);
+    $("hint").textContent="عکس JPG یا PNG انتخاب کن.";
+  };
+
+  im.src=url;
+}
+
+$("photo").onchange=e=>{
+  if(e.target.files[0])load(e.target.files[0]);
+};
+
+$("outline").onclick=()=>{
+
+  points=[];
+  stage="outline";
+
+  $("hint").textContent=
+    "دور بدن و موهایت چند نقطه بزن، بعد تأیید برش.";
+
+  update();
+  preview();
+};
+
+$("done").onclick=()=>{
+
+  if(points.length<3)return;
+
+  pc.clearRect(0,0,IW,IH);
+  pc.save();
+  pc.beginPath();
+
+  points.forEach((p,i)=>
+    i?pc.lineTo(p.x,p.y):pc.moveTo(p.x,p.y)
+  );
+
+  pc.closePath();
+  pc.clip();
+  pc.drawImage(raw,0,0);
+  pc.restore();
+
+  ready();
+};
+
+// تنظیم چشم چپ
+
+$("reset").onclick=()=>{
+  eyes=[];
+  stage="eyes";
+  $("hint").textContent="اول مردمک چشم چپت را مشخص کن.";
+  update();
+  preview();
+};
+
+c.onpointerdown=e=>{
+
+  if(!loaded)return;
+
+  const p=toPhoto(e);
+
+  if(p.x<0||p.y<0||p.x>IW||p.y>IH)return;
+
+  if(stage==="outline"){
+    points.push(p);
+    update();
+    preview();
+    return;
   }
 
-  startBtn.addEventListener('click', startExperience);
-  replayBtn.addEventListener('click', startExperience);
+  if(stage!=="eyes"||eyes.length===2)return;
 
-  targetBtn.addEventListener('click', () => {
-    settingTarget = !settingTarget;
-    targetBtn.textContent = settingTarget ? "روی چشم کلیک کنید" : "تنظیم دستی چشم";
-  });
+  c.setPointerCapture(e.pointerId);
 
-  canvas.addEventListener('click', (e) => {
-    if (!settingTarget) return;
-    eyeTarget.x = e.clientX / W;
-    eyeTarget.y = e.clientY / H;
-    settingTarget = false;
-    targetBtn.textContent = "تنظیم دستی چشم";
-    startExperience();
-  });
+  drag={
+    ...p,
+    r:Math.max(3,Math.min(IW,IH)*.018)
+  };
 
-  hideBtn.addEventListener('click', () => controls.classList.toggle('hide-ui'));
-  window.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() === 'h' || e.key === 'Escape') {
-      controls.classList.toggle('hide-ui');
+  preview();
+};
+
+c.onpointermove=e=>{
+
+  if(!drag)return;
+
+  const p=toPhoto(e);
+  const r=Math.hypot(p.x-drag.x,p.y-drag.y);
+
+  if(r>3/fit()){
+    drag.r=clamp(r,2,Math.min(IW,IH)*.09);
+    preview();
+  }
+};
+
+c.onpointerup=()=>{
+
+  if(!drag)return;
+
+  eyes.push(drag);
+  drag=null;
+
+  $("hint").textContent=eyes.length===1?
+    "چشم چپ انتخاب شد؛ چشم دوم اختیاری است. شروع را بزن.":
+    "آماده‌ست؛ شروع را بزن.";
+
+  update();
+  preview();
+};
+
+c.onpointercancel=()=>{
+  drag=null;
+  preview();
+};
+
+// حرکت مردمک چشم به چپ و راست
+
+function warp(g){
+
+  if(Math.abs(g-lastGaze)<.012)return;
+
+  lastGaze=g;
+  mc.drawImage(subject,0,0);
+
+  if(Math.abs(g)<.001)return;
+
+  for(const p of eyes){
+
+    const rx=p.r*2.35;
+    const ry=p.r*1.16;
+
+    const x0=Math.max(0,Math.floor(p.x-rx));
+    const y0=Math.max(0,Math.floor(p.y-ry));
+
+    const w=Math.min(IW-x0,Math.ceil(rx*2+2));
+    const h=Math.min(IH-y0,Math.ceil(ry*2+2));
+
+    if(w<1||h<1)continue;
+
+    const patch=mc.createImageData(w,h);
+
+    for(let y=0;y<h;y++){
+      for(let x=0;x<w;x++){
+
+        const X=x+x0;
+        const Y=y+y0;
+
+        const n=((X-p.x)/rx)**2+((Y-p.y)/ry)**2;
+        const weight=n<1?(1-n)**1.35:0;
+
+        const sx=clamp(X-g*p.r*.55*weight,0,IW-1);
+        const i=Math.floor(sx);
+        const f=sx-i;
+
+        const a=(Y*IW+i)*4;
+        const b=(Y*IW+Math.min(IW-1,i+1))*4;
+        const j=(y*w+x)*4;
+
+        for(let k=0;k<3;k++){
+          patch.data[j+k]=lerp(
+            pixels.data[a+k],
+            pixels.data[b+k],f
+          );
+        }
+
+        patch.data[j+3]=255;
+      }
     }
+
+    mc.putImageData(patch,x0,y0);
+  }
+}
+
+function gaze(t){
+
+  if(t<2.1)return 0;
+  if(t<2.9)return -step(2.1,2.9,t);
+  if(t<3.4)return -1;
+  if(t<4.2)return lerp(-1,1,step(3.4,4.2,t));
+  if(t<4.5)return 1;
+
+  return 1-step(4.5,5.1,t);
+}
+
+// زوم فقط روی چشم اول، یعنی چشم چپ
+
+function camera(t){
+
+  const p=eyes[0];
+  const base=fit();
+
+  const close=Math.max(
+    base,Math.min(W/(p.r*13),H/(p.r*9))
+  );
+
+  const q=step(.4,2.1,t);
+  const deep=step(5.1,9.3,t);
+
+  const end=Math.max(
+    close,Math.hypot(W,H)*1.12/p.r
+  );
+
+  return {
+    x:lerp(IW/2,p.x,q),
+    y:lerp(IH/2,p.y,q),
+    s:lerp(base,close,q)*Math.pow(end/close,deep)
+  };
+}
+
+function photo(g,cam,w=W,h=H){
+
+  g.fillStyle="#000";
+  g.fillRect(0,0,w,h);
+
+  g.drawImage(
+    moving,
+    w/2-cam.x*cam.s*w/W,
+    h/2-cam.y*cam.s*h/H,
+    IW*cam.s*w/W,
+    IH*cam.s*h/H
+  );
+}
+
+// تبدیل عکس به حروف رنگی
+
+const CHARS=" .,:;irsXA253hMHGS#9B&@";
+
+function ascii(cam,alpha){
+
+  const cols=W>1000?136:96;
+  const cw=W/cols;
+  const ch=cw*1.32;
+  const rows=Math.ceil(H/ch);
+
+  if(tiny.width!==cols||tiny.height!==rows){
+    tiny.width=cols;
+    tiny.height=rows;
+  }
+
+  photo(tc,cam,cols,rows);
+
+  const d=tc.getImageData(0,0,cols,rows).data;
+
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  black();
+
+  ctx.font="bold "+(cw*1.4)+"px Courier New,monospace";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+
+  for(let y=0;y<rows;y++){
+    for(let x=0;x<cols;x++){
+
+      const i=(y*cols+x)*4;
+      const r=d[i],g=d[i+1],b=d[i+2];
+      const l=.2126*r+.7152*g+.0722*b;
+
+      if(l<8)continue;
+
+      ctx.fillStyle="rgb("+
+        Math.min(255,r*1.27+12)+","+
+        Math.min(255,g*1.27+12)+","+
+        Math.min(255,b*1.27+12)+")";
+
+      const n=clamp(
+        Math.round(
+          Math.pow(l/255,.72)*(CHARS.length-1)
+          +((x*43+y*17)%5-2)*.5
+        ),1,CHARS.length-1
+      );
+
+      ctx.fillText(CHARS[n],(x+.5)*cw,(y+.5)*ch);
+    }
+  }
+
+  ctx.restore();
+}
+
+// ستاره‌های درخشان
+
+const stars=Array.from({length:220},()=>({
+  x:Math.random(),
+  y:Math.random(),
+  z:Math.random(),
+  p:Math.random()*6.28
+}));
+
+// قلب ساخته شده فقط از حروف alma
+
+function galaxy(t){
+
+  black(gc);
+
+  const cx=W/2,cy=H/2;
+  const vis=step(7.5,9.4,t);
+  const grow=step(8.1,11.8,t);
+
+  for(const a of stars){
+
+    gc.globalAlpha=vis*(
+      .22+.78*(.5+.5*Math.sin(t*(1+a.z)+a.p))
+    );
+
+    gc.fillStyle=a.z>.7?"#ffd9ee":"#c7d8ff";
+
+    const x=a.x*W;
+    const y=a.y*H;
+    const r=.6+a.z*2;
+
+    gc.fillRect(x,y,r,r);
+
+    if(a.z>.86){
+
+      gc.strokeStyle=gc.fillStyle;
+      gc.lineWidth=.8;
+
+      gc.beginPath();
+      gc.moveTo(x-9,y);
+      gc.lineTo(x+9,y);
+      gc.moveTo(x,y-9);
+      gc.lineTo(x,y+9);
+      gc.stroke();
+    }
+  }
+
+  gc.globalAlpha=1;
+
+  const size=Math.min(W,H)*.29*
+    (.18+.82*grow)*
+    (1+.045*Math.sin(t*4.9));
+
+  const aura=gc.createRadialGradient(
+    cx,cy,0,cx,cy,size*1.6
+  );
+
+  aura.addColorStop(
+    0,"rgba(255,45,115,"+(.3*grow)+")"
+  );
+
+  aura.addColorStop(1,"rgba(255,45,115,0)");
+
+  gc.fillStyle=aura;
+  gc.fillRect(0,0,W,H);
+
+  gc.font="bold "+Math.max(6,size*.068)+
+    "px Courier New,monospace";
+
+  gc.textAlign="center";
+  gc.textBaseline="middle";
+
+  for(let row=0;row<42;row++){
+
+    let letter=0;
+
+    for(let col=0;col<57;col++){
+
+      const x=(col-28)/24;
+      const y=(20-row)/16;
+
+      if((x*x+y*y-1)**3-x*x*y*y*y>0)continue;
+
+      const a=step(0,.35,grow)*
+        (.78+.22*Math.sin(t*3+row*.23+col*.15));
+
+      const d=Math.hypot(x,y);
+
+      gc.globalAlpha=a;
+
+      gc.fillStyle=d<.33?"#fff1f7":
+        d<.67?"#ff97c7":"#ff347e";
+
+      gc.fillText(
+        WORD[letter++%WORD.length],
+        cx+x*size,
+        cy-y*size
+      );
+    }
+  }
+
+  gc.globalAlpha=1;
+}
+
+// ورود به مردمک و ظاهر شدن قلب
+
+function render(t){
+
+  if(t>=10.3){
+    galaxy(t);
+    ctx.drawImage(space,0,0);
+    return;
+  }
+
+  const cam=camera(t);
+
+  warp(gaze(t));
+  photo(ctx,cam);
+
+  const alpha=step(.75,2.0,t);
+  if(alpha>0)ascii(cam,alpha);
+
+  if(t<7.5)return;
+
+  galaxy(t);
+
+  const p=eyes[0];
+  const progress=step(7.5,10.3,t);
+
+  const x=W/2+(p.x-cam.x)*cam.s;
+  const y=H/2+(p.y-cam.y)*cam.s;
+
+  const r=lerp(
+    Math.max(8,p.r*cam.s*.35),
+    Math.hypot(W,H)*.8,
+    progress
+  );
+
+  gc.globalCompositeOperation="destination-in";
+
+  const mask=gc.createRadialGradient(
+    x,y,r*.72,x,y,r
+  );
+
+  mask.addColorStop(0,"#000");
+  mask.addColorStop(1,"transparent");
+
+  gc.fillStyle=mask;
+  gc.fillRect(0,0,W,H);
+
+  gc.globalCompositeOperation="source-over";
+
+  ctx.drawImage(space,0,0);
+}
+
+function frame(now){
+
+  if(stage!=="play")return;
+
+  const t=(now-startTime)/1000;
+
+  render(Math.min(t,LENGTH));
+
+  if(t<LENGTH){
+    raf=requestAnimationFrame(frame);
+  }else{
+    stage="end";
+    if(rec&&rec.state==="recording")rec.stop();
+  }
+}
+
+function begin(){
+
+  if(!maskReady||!eyes.length)return;
+
+  cancelAnimationFrame(raf);
+
+  stage="play";
+  lastGaze=99;
+
+  $("panel").classList.add("hidden");
+  $("tools").classList.add("hidden");
+
+  render(0);
+
+  startTime=performance.now();
+  raf=requestAnimationFrame(frame);
+}
+
+$("start").onclick=$("replay").onclick=begin;
+
+function edit(){
+
+  if(rec)return;
+
+  cancelAnimationFrame(raf);
+
+  stage="eyes";
+
+  $("panel").classList.remove("hidden");
+  $("tools").classList.add("hidden");
+
+  update();
+  preview();
+}
+
+$("edit").onclick=edit;
+
+addEventListener("keydown",e=>{
+
+  if(stage!=="play"&&stage!=="end")return;
+
+  if(e.key.toLowerCase()==="h")
+    $("tools").classList.toggle("hidden");
+
+  if(e.key==="Escape")edit();
+
+  if(e.key.toLowerCase()==="r"&&!rec)begin();
+});
+
+// ذخیره مستقیم ویدیو
+
+$("record").onclick=()=>{
+
+  if(!window.MediaRecorder||!c.captureStream){
+
+    $("hint").textContent=
+      "مرورگر ضبط مستقیم ندارد؛ از ضبط صفحه استفاده کن.";
+
+    return;
+  }
+
+  try{
+
+    const stream=c.captureStream(30);
+
+    const type=[
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/mp4"
+    ].find(t=>MediaRecorder.isTypeSupported(t));
+
+    rec=new MediaRecorder(
+      stream,
+      type?{mimeType:type,videoBitsPerSecond:6500000}:{}
+    );
+
+    const parts=[];
+
+    rec.ondataavailable=e=>{
+      if(e.data.size)parts.push(e.data);
+    };
+
+    rec.onstop=()=>{
+
+      const mime=rec.mimeType||"video/webm";
+
+      const url=URL.createObjectURL(
+        new Blob(parts,{type:mime})
+      );
+
+      const a=document.createElement("a");
+
+      a.href=url;
+      a.download="alma-eye."+
+        (mime.includes("mp4")?"mp4":"webm");
+
+      a.click();
+
+      stream.getTracks().forEach(t=>t.stop());
+
+      rec=null;
+
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+    };
+
+    rec.start();
+    begin();
+
+  }catch(e){
+
+    rec=null;
+
+    $("hint").textContent=
+      "ضبط مستقیم شروع نشد؛ از ضبط صفحه استفاده کن.";
+  }
+};
+
+resize();
+update();
+
+fetch(PHOTO)
+  .then(r=>{
+    if(!r.ok)throw Error();
+    return r.blob();
+  })
+  .then(b=>{
+    if(!loadID)load(b);
+  })
+  .catch(()=>{
+    if(!loadID)
+      $("hint").textContent=
+        "اگر عکس خودکار باز نشد، فایل عکس را انتخاب کن.";
   });
-})();
+
 </script>
 </body>
 </html>
