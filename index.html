@@ -1,968 +1,317 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>eye.html — alma</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>baran ♡</title>
 <style>
-*{box-sizing:border-box}
-
-body{
-  margin:0;
-  background:#000;
-  color:white;
-  font:14px Tahoma,Arial;
-  overflow:hidden;
-  display:grid;
-  place-items:center;
-  height:100dvh;
-}
-
-canvas{
-  display:block;
-  max-width:100vw;
-  max-height:100dvh;
-  width:auto;
-  height:auto;
-  touch-action:none;
-}
-
-#panel,#tools{
-  position:fixed;
-  left:50%;
-  transform:translateX(-50%);
-  z-index:2;
-  text-align:center;
-}
-
-#panel{
-  bottom:12px;
-  width:min(94%,560px);
-  padding:16px;
-  background:#151019ef;
-  border:1px solid #553347;
-  border-radius:16px;
-}
-
-#tools{top:12px;white-space:nowrap}
-
-button,label,select{
-  display:inline-block;
-  background:#251822;
-  color:#ffc1dd;
-  border:1px solid #a55079;
-  border-radius:8px;
-  padding:8px 12px;
-  margin:3px;
-  cursor:pointer;
-  font:inherit;
-}
-
-button:disabled{opacity:.35}
-
-#start{
-  background:#ff4d8e;
-  color:#160611;
-  font-weight:bold;
-}
-
-#photo{display:none}
-#hint{line-height:1.75;color:#ffe0ef}
-.hidden{display:none!important}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+  body{overscroll-behavior:none}
+  canvas{display:block;width:100vw;height:100dvh;background:#000}
 </style>
 </head>
-
 <body>
-
-<canvas id="scene" width="720" height="1280"></canvas>
-
-<div id="panel">
-  <label for="photo">انتخاب عکس خودم</label>
-  <input id="photo" type="file" accept="image/*">
-
-  <select id="format">
-    <option value="vertical">عمودی ۹:۱۶</option>
-    <option value="horizontal">افقی ۱۶:۹</option>
-  </select>
-
-  <p id="hint">در حال آماده‌سازی عکس…</p>
-
-  <button id="outline" disabled>حذف دستی پس‌زمینه</button>
-  <button id="done" class="hidden">تأیید برش</button>
-  <button id="reset" disabled>تنظیم دوباره چشم</button>
-  <button id="start" disabled>▶ شروع</button>
-  <button id="record" disabled>ذخیره ویدیو</button>
-</div>
-
-<div id="tools" class="hidden">
-  <button id="replay">پخش مجدد</button>
-  <button id="edit">تنظیمات</button>
-</div>
-
+<canvas id="scene" aria-label="A cinematic animated love message"></canvas>
 <script>
-
-const PHOTO = "IMG_20261220_100228.jpg";
-const WORD = "alma";
-const LENGTH = 18;
-
-const $ = id => document.getElementById(id);
-const c = $("scene");
-const ctx = c.getContext("2d");
-
-const make = () => document.createElement("canvas");
-
-const raw = make();
-const subject = make();
-const moving = make();
-const tiny = make();
-const space = make();
-
-const rc = raw.getContext("2d");
-const pc = subject.getContext("2d",{willReadFrequently:true});
-const mc = moving.getContext("2d");
-const tc = tiny.getContext("2d",{willReadFrequently:true});
-const gc = space.getContext("2d");
-
-let W=720,H=1280,IW=0,IH=0;
-let pixels=null,eyes=[],points=[],drag=null;
-let stage="empty",maskReady=false,loaded=false;
-let startTime=0,raf=0,rec=null,loadID=0,lastGaze=99;
-
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+(() => {
+'use strict';
+const PHOTO_DATA = 'face.webp';
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d', { alpha:false, desynchronized:true });
+let W=0,H=0,DPR=1, portrait=null, ascii=null, ready=false, last=0;
+const DURATION=24.2;
+const CROP={x:270,y:280,w:1000,h:1768};
+const EYE_SOURCE={x:855,y:1097}; // subject's left eye (right side of the image)
+const CHARS=" .,:;!|/\\_-~+*ox%#@";
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
-
-const ease=t=>{
-  t=clamp(t,0,1);
-  return t*t*(3-2*t);
-};
-
-const step=(a,b,t)=>ease((t-a)/(b-a));
-const fit=()=>Math.min(W/IW,H/IH);
-
-function black(g=ctx){
-  g.fillStyle="#000";
-  g.fillRect(0,0,W,H);
-}
-
-function update(){
-  $("outline").disabled=!loaded;
-  $("reset").disabled=!maskReady||stage==="outline";
-  $("start").disabled=$("record").disabled=
-    !maskReady||!eyes.length||stage!=="eyes";
-
-  $("done").classList.toggle("hidden",stage!=="outline");
-  $("done").disabled=points.length<3;
-}
-
-function preview(){
-  black();
-  if(!loaded)return;
-
-  const s=fit();
-  const ox=(W-IW*s)/2;
-  const oy=(H-IH*s)/2;
-
-  ctx.drawImage(
-    maskReady&&stage!=="outline"?subject:raw,
-    ox,oy,IW*s,IH*s
-  );
-
-  const mark=(p,i)=>{
-    ctx.strokeStyle=i===0?"#ff4d8e":"#5eeaff";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.arc(
-      ox+p.x*s,
-      oy+p.y*s,
-      Math.max(7,p.r*s),
-      0,Math.PI*2
-    );
-    ctx.stroke();
-  };
-
-  if(stage==="eyes"){
-    eyes.forEach(mark);
-    if(drag)mark(drag,eyes.length);
-  }
-
-  if(stage==="outline"&&points.length){
-    ctx.strokeStyle="#ff5c9d";
-    ctx.lineWidth=3;
-    ctx.beginPath();
-
-    points.forEach((p,i)=>
-      i?ctx.lineTo(ox+p.x*s,oy+p.y*s):
-      ctx.moveTo(ox+p.x*s,oy+p.y*s)
-    );
-
-    ctx.stroke();
-  }
-}
-
+const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const easeOut=t=>1-Math.pow(1-clamp(t),3);
+const easeInOut=t=>{t=clamp(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
 function resize(){
-  [W,H]=$("format").value==="horizontal"?
-    [1280,720]:[720,1280];
-
-  c.width=space.width=W;
-  c.height=space.height=H;
-
-  preview();
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(1,Math.floor(innerWidth*DPR)); H=Math.max(1,Math.floor(innerHeight*DPR));
+  canvas.width=W;canvas.height=H;
+  ctx.setTransform(1,0,0,1,0,0);
+  if(ready){ buildAscii(); makeParticles(); }
 }
-
-$("format").onchange=resize;
-
-function toPhoto(e){
-  const b=c.getBoundingClientRect();
-  const s=fit();
-
-  return {
-    x:((e.clientX-b.left)*W/b.width-W/2)/s+IW/2,
-    y:((e.clientY-b.top)*H/b.height-H/2)/s+IH/2
-  };
-}
-
-// حذف پس‌زمینه و مشکی کردن آن
-
-function ready(){
-
-  pc.globalCompositeOperation="destination-over";
-  pc.fillStyle="#000";
-  pc.fillRect(0,0,IW,IH);
-  pc.globalCompositeOperation="source-over";
-
-  pixels=pc.getImageData(0,0,IW,IH);
-
-  maskReady=true;
-  eyes=[];
-  stage="eyes";
-  lastGaze=99;
-
-  $("hint").textContent=
-    "مرکز مردمک چشم چپت را مشخص کن؛ از مرکز تا لبه عنبیه بکش.";
-
-  update();
-  preview();
-}
-
-let modelPromise;
-
-function getModel(){
-
-  if(!modelPromise){
-    modelPromise=new Promise((resolve,reject)=>{
-
-      const script=document.createElement("script");
-
-      script.src=
-        "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js";
-
-      script.onload=resolve;
-      script.onerror=reject;
-
-      document.head.appendChild(script);
-    });
+window.addEventListener('resize',resize,{passive:true});
+function removeBrightWall(source){
+  const w=760,h=Math.round(w*CROP.h/CROP.w);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.filter='brightness(1.12) contrast(1.10) saturate(1.08)';
+  g.drawImage(source,CROP.x,CROP.y,CROP.w,CROP.h,0,0,w,h);g.filter='none';
+  const im=g.getImageData(0,0,w,h),d=im.data,n=w*h;
+  const candidate=new Uint8Array(n),seen=new Uint8Array(n),q=new Int32Array(n);
+  for(let i=0;i<n;i++){
+    const k=i*4,r=d[k],gg=d[k+1],b=d[k+2],hi=Math.max(r,gg,b),lo=Math.min(r,gg,b),lum=.299*r+.587*gg+.114*b;
+    if(lum>154 && hi-lo<53) candidate[i]=1;
   }
-
-  return modelPromise;
-}
-
-async function cutout(id){
-
-  let model;
-
-  try {
-
-    await Promise.race([
-      getModel(),
-      new Promise((_,no)=>
-        setTimeout(()=>no(Error("timeout")),18000)
-      )
-    ]);
-
-    if(id!==loadID||stage!=="loading")return;
-
-    model=new SelfieSegmentation({
-      locateFile:f=>
-        "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/"+f
-    });
-
-    model.setOptions({modelSelection:0});
-
-    const result=await Promise.race([
-
-      new Promise((yes,no)=>{
-        model.onResults(yes);
-        model.send({image:raw}).catch(no);
-      }),
-
-      new Promise((_,no)=>
-        setTimeout(()=>no(Error("timeout")),25000)
-      )
-
-    ]);
-
-    if(id!==loadID||stage!=="loading")return;
-
-    pc.clearRect(0,0,IW,IH);
-    pc.drawImage(result.segmentationMask,0,0,IW,IH);
-
-    pc.globalCompositeOperation="source-in";
-    pc.drawImage(raw,0,0);
-    pc.globalCompositeOperation="source-over";
-
-    const test=pc.getImageData(0,0,IW,IH).data;
-    let visible=0;
-
-    for(let i=3;i<test.length;i+=64)
-      if(test[i]>100)visible++;
-
-    if(visible<(IW*IH/16)*.01)
-      throw Error("empty mask");
-
-    ready();
-
-  }catch(e){
-
-    if(id!==loadID||stage!=="loading")return;
-
-    stage="outline";
-    points=[];
-
-    $("hint").textContent=
-      "دور خودت روی عکس چند نقطه بزن و تأیید برش را بزن.";
-
-    update();
-    preview();
-
-  }finally{
-
-    if(model){
-      try{await model.close()}catch(e){}
-    }
+  let head=0,tail=0;
+  const push=i=>{if(i>=0&&i<n&&!seen[i]&&candidate[i]){seen[i]=1;q[tail++]=i;}};
+  for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}
+  for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+  while(head<tail){const i=q[head++],x=i%w; if(x)push(i-1);if(x<w-1)push(i+1);if(i>=w)push(i-w);if(i<n-w)push(i+w);}
+  for(let i=0;i<n;i++){
+    const k=i*4;
+    if(seen[i]) d[k+3]=0;
+    else if((i%w>0&&seen[i-1])||(i%w<w-1&&seen[i+1])||(i>=w&&seen[i-w])||(i<n-w&&seen[i+w])) d[k+3]=Math.min(d[k+3],190);
   }
+  g.putImageData(im,0,0);
+  return c;
 }
-
-function load(blob){
-
-  const id=++loadID;
-  const url=URL.createObjectURL(blob);
-  const im=new Image();
-
-  im.onload=()=>{
-
-    URL.revokeObjectURL(url);
-    if(id!==loadID)return;
-
-    const k=Math.min(1,1400/Math.max(im.width,im.height));
-
-    IW=Math.max(1,Math.round(im.width*k));
-    IH=Math.max(1,Math.round(im.height*k));
-
-    for(const a of [raw,subject,moving]){
-      a.width=IW;
-      a.height=IH;
-    }
-
-    rc.drawImage(im,0,0,IW,IH);
-
-    loaded=true;
-    maskReady=false;
-    eyes=[];
-    points=[];
-    stage="loading";
-
-    $("hint").textContent=
-      "در حال جدا کردن تو از پس‌زمینه…";
-
-    update();
-    preview();
-    cutout(id);
-  };
-
-  im.onerror=()=>{
-    URL.revokeObjectURL(url);
-    $("hint").textContent="عکس JPG یا PNG انتخاب کن.";
-  };
-
-  im.src=url;
-}
-
-$("photo").onchange=e=>{
-  if(e.target.files[0])load(e.target.files[0]);
-};
-
-$("outline").onclick=()=>{
-
-  points=[];
-  stage="outline";
-
-  $("hint").textContent=
-    "دور بدن و موهایت چند نقطه بزن، بعد تأیید برش.";
-
-  update();
-  preview();
-};
-
-$("done").onclick=()=>{
-
-  if(points.length<3)return;
-
-  pc.clearRect(0,0,IW,IH);
-  pc.save();
-  pc.beginPath();
-
-  points.forEach((p,i)=>
-    i?pc.lineTo(p.x,p.y):pc.moveTo(p.x,p.y)
-  );
-
-  pc.closePath();
-  pc.clip();
-  pc.drawImage(raw,0,0);
-  pc.restore();
-
-  ready();
-};
-
-// تنظیم چشم چپ
-
-$("reset").onclick=()=>{
-  eyes=[];
-  stage="eyes";
-  $("hint").textContent="اول مردمک چشم چپت را مشخص کن.";
-  update();
-  preview();
-};
-
-c.onpointerdown=e=>{
-
-  if(!loaded)return;
-
-  const p=toPhoto(e);
-
-  if(p.x<0||p.y<0||p.x>IW||p.y>IH)return;
-
-  if(stage==="outline"){
-    points.push(p);
-    update();
-    preview();
-    return;
+function buildAscii(){
+  if(!portrait)return;
+  const cols=150,rows=Math.round(cols*H/W*.55);
+  const c=document.createElement('canvas');c.width=cols;c.height=rows;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(portrait,0,0,cols,rows);
+  const data=g.getImageData(0,0,cols,rows).data;
+  const cellW=W/cols,cellH=H/rows;
+  const out=document.createElement('canvas');out.width=W;out.height=H;
+  const o=out.getContext('2d');
+  o.fillStyle='#000';o.fillRect(0,0,W,H);
+  o.textAlign='center';o.textBaseline='middle';
+  const fs=Math.max(6,Math.min(cellW*1.45,cellH*1.1));o.font=`${fs}px "Courier New",monospace`;
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=(y*cols+x)*4,a=data[i+3]/255;if(a<.10)continue;
+    const r=data[i],gg=data[i+1],b=data[i+2],lum=.2126*r+.7152*gg+.0722*b;
+    const ci=Math.floor(clamp(lum/255)*(CHARS.length-1));
+    o.globalAlpha=a;
+    o.fillStyle=`rgb(${Math.min(255,r+8)},${Math.min(255,gg+8)},${Math.min(255,b+8)})`;
+    o.fillText(CHARS[ci],(x+.5)*cellW,(y+.5)*cellH);
   }
-
-  if(stage!=="eyes"||eyes.length===2)return;
-
-  c.setPointerCapture(e.pointerId);
-
-  drag={
-    ...p,
-    r:Math.max(3,Math.min(IW,IH)*.018)
-  };
-
-  preview();
-};
-
-c.onpointermove=e=>{
-
-  if(!drag)return;
-
-  const p=toPhoto(e);
-  const r=Math.hypot(p.x-drag.x,p.y-drag.y);
-
-  if(r>3/fit()){
-    drag.r=clamp(r,2,Math.min(IW,IH)*.09);
-    preview();
-  }
-};
-
-c.onpointerup=()=>{
-
-  if(!drag)return;
-
-  eyes.push(drag);
-  drag=null;
-
-  $("hint").textContent=eyes.length===1?
-    "چشم چپ انتخاب شد؛ چشم دوم اختیاری است. شروع را بزن.":
-    "آماده‌ست؛ شروع را بزن.";
-
-  update();
-  preview();
-};
-
-c.onpointercancel=()=>{
-  drag=null;
-  preview();
-};
-
-// حرکت مردمک چشم به چپ و راست
-
-function warp(g){
-
-  if(Math.abs(g-lastGaze)<.012)return;
-
-  lastGaze=g;
-  mc.drawImage(subject,0,0);
-
-  if(Math.abs(g)<.001)return;
-
-  for(const p of eyes){
-
-    const rx=p.r*2.35;
-    const ry=p.r*1.16;
-
-    const x0=Math.max(0,Math.floor(p.x-rx));
-    const y0=Math.max(0,Math.floor(p.y-ry));
-
-    const w=Math.min(IW-x0,Math.ceil(rx*2+2));
-    const h=Math.min(IH-y0,Math.ceil(ry*2+2));
-
-    if(w<1||h<1)continue;
-
-    const patch=mc.createImageData(w,h);
-
-    for(let y=0;y<h;y++){
-      for(let x=0;x<w;x++){
-
-        const X=x+x0;
-        const Y=y+y0;
-
-        const n=((X-p.x)/rx)**2+((Y-p.y)/ry)**2;
-        const weight=n<1?(1-n)**1.35:0;
-
-        const sx=clamp(X-g*p.r*.55*weight,0,IW-1);
-        const i=Math.floor(sx);
-        const f=sx-i;
-
-        const a=(Y*IW+i)*4;
-        const b=(Y*IW+Math.min(IW-1,i+1))*4;
-        const j=(y*w+x)*4;
-
-        for(let k=0;k<3;k++){
-          patch.data[j+k]=lerp(
-            pixels.data[a+k],
-            pixels.data[b+k],f
-          );
-        }
-
-        patch.data[j+3]=255;
-      }
-    }
-
-    mc.putImageData(patch,x0,y0);
-  }
+  o.globalAlpha=1;ascii=out;
 }
-
-function gaze(t){
-
-  if(t<2.1)return 0;
-  if(t<2.9)return -step(2.1,2.9,t);
-  if(t<3.4)return -1;
-  if(t<4.2)return lerp(-1,1,step(3.4,4.2,t));
-  if(t<4.5)return 1;
-
-  return 1-step(4.5,5.1,t);
+const photo=new Image();
+photo.onload=()=>{
+  portrait=removeBrightWall(photo);
+  ready=true;resize();
+  makeStars();
+  requestAnimationFrame(loop);
+};
+photo.onerror=()=>{ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='16px sans-serif';ctx.fillText('Could not load the embedded portrait.',24,40)};
+photo.src=PHOTO_DATA;
+resize();
+function drawPortrait(target,zoom=1,alpha=1){
+  if(!portrait)return;
+  const ex=(EYE_SOURCE.x-CROP.x)/CROP.w*W;
+  const ey=(EYE_SOURCE.y-CROP.y)/CROP.h*H;
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-ex,-ey);
+  ctx.filter='brightness(1.10) contrast(1.10) saturate(1.08)';
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(target,0,0,W,H);
+  ctx.filter='none';ctx.restore();
 }
-
-// زوم فقط روی چشم اول، یعنی چشم چپ
-
-function camera(t){
-
-  const p=eyes[0];
-  const base=fit();
-
-  const close=Math.max(
-    base,Math.min(W/(p.r*13),H/(p.r*9))
-  );
-
-  const q=step(.4,2.1,t);
-  const deep=step(5.1,9.3,t);
-
-  const end=Math.max(
-    close,Math.hypot(W,H)*1.12/p.r
-  );
-
-  return {
-    x:lerp(IW/2,p.x,q),
-    y:lerp(IH/2,p.y,q),
-    s:lerp(base,close,q)*Math.pow(end/close,deep)
-  };
+function blinkAmount(t,center,duration=.22){
+  const d=Math.abs(t-center)/(duration/2);return d<1?Math.pow(1-d,0.55):0;
 }
-
-function photo(g,cam,w=W,h=H){
-
-  g.fillStyle="#000";
-  g.fillRect(0,0,w,h);
-
-  g.drawImage(
-    moving,
-    w/2-cam.x*cam.s*w/W,
-    h/2-cam.y*cam.s*h/H,
-    IW*cam.s*w/W,
-    IH*cam.s*h/H
-  );
-}
-
-// تبدیل عکس به حروف رنگی
-
-const CHARS=" .,:;irsXA253hMHGS#9B&@";
-
-function ascii(cam,alpha){
-
-  const cols=W>1000?136:96;
-  const cw=W/cols;
-  const ch=cw*1.32;
-  const rows=Math.ceil(H/ch);
-
-  if(tiny.width!==cols||tiny.height!==rows){
-    tiny.width=cols;
-    tiny.height=rows;
-  }
-
-  photo(tc,cam,cols,rows);
-
-  const d=tc.getImageData(0,0,cols,rows).data;
-
-  ctx.save();
-  ctx.globalAlpha=alpha;
-  black();
-
-  ctx.font="bold "+(cw*1.4)+"px Courier New,monospace";
-  ctx.textAlign="center";
-  ctx.textBaseline="middle";
-
-  for(let y=0;y<rows;y++){
-    for(let x=0;x<cols;x++){
-
-      const i=(y*cols+x)*4;
-      const r=d[i],g=d[i+1],b=d[i+2];
-      const l=.2126*r+.7152*g+.0722*b;
-
-      if(l<8)continue;
-
-      ctx.fillStyle="rgb("+
-        Math.min(255,r*1.27+12)+","+
-        Math.min(255,g*1.27+12)+","+
-        Math.min(255,b*1.27+12)+")";
-
-      const n=clamp(
-        Math.round(
-          Math.pow(l/255,.72)*(CHARS.length-1)
-          +((x*43+y*17)%5-2)*.5
-        ),1,CHARS.length-1
-      );
-
-      ctx.fillText(CHARS[n],(x+.5)*cw,(y+.5)*ch);
-    }
-  }
-
+function drawBlink(t,zoom){
+  const b=Math.max(blinkAmount(t,5.25,.25),blinkAmount(t,7.65,.20),blinkAmount(t,9.05,.18));
+  if(b<.01)return;
+  const ex=(EYE_SOURCE.x-CROP.x)/CROP.w*W,ey=(EYE_SOURCE.y-CROP.y)/CROP.h*H;
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-ex,-ey);
+  const cx=ex,cy=ey,ew=92,eh=47*b;
+  const grad=ctx.createLinearGradient(0,cy-eh,0,cy+eh);
+  grad.addColorStop(0,'rgba(151,91,70,.97)');grad.addColorStop(.55,'rgba(176,111,85,.98)');grad.addColorStop(1,'rgba(124,72,59,.96)');
+  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(cx-ew,cy-eh*.28);
+  ctx.quadraticCurveTo(cx,cy-eh*.72,cx+ew,cy-eh*.28);
+  ctx.lineTo(cx+ew,cy+eh*.52);ctx.quadraticCurveTo(cx,cy+eh*1.12,cx-ew,cy+eh*.52);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(75,42,36,.55)';ctx.lineWidth=2/zoom;
+  ctx.beginPath();ctx.moveTo(cx-ew,cy-eh*.25);ctx.quadraticCurveTo(cx,cy-eh*.72,cx+ew,cy-eh*.25);ctx.stroke();
   ctx.restore();
 }
-
-// ستاره‌های درخشان
-
-const stars=Array.from({length:220},()=>({
-  x:Math.random(),
-  y:Math.random(),
-  z:Math.random(),
-  p:Math.random()*6.28
-}));
-
-// قلب ساخته شده فقط از حروف alma
-
-function galaxy(t){
-
-  black(gc);
-
+const irisFibers=Array.from({length:300},()=>({a:rand(0,Math.PI*2),inner:rand(.46,.57),outer:rand(.64,.99),width:rand(.5,1.4),tone:Math.random()<.33?0:1,alpha:rand(.07,.22)}));
+let stars=[];
+function makeStars(){
+  stars=[];
+  for(let i=0;i<760;i++)stars.push({x:Math.random(),y:Math.random(),r:rand(.35,1.55),phase:rand(0,Math.PI*2),speed:rand(.5,2.1),drift:rand(-.006,.006),flare:Math.random()<.13});
+  for(let i=0;i<28;i++)stars.push({x:Math.random(),y:Math.random(),r:rand(1.2,2.2),phase:rand(0,6),speed:rand(.8,1.5),drift:rand(-.003,.003),flare:true});
+}
+function drawFlare(x,y,r,a,rot=0){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=a;
+  const gr=ctx.createRadialGradient(0,0,0,0,0,r*5);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.12,'rgba(255,210,231,.75)');gr.addColorStop(1,'rgba(255,100,160,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,r*5,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=`rgba(255,238,247,${a*.9})`;ctx.lineWidth=Math.max(1,r*.35);
+  ctx.beginPath();ctx.moveTo(-r*4,0);ctx.lineTo(r*4,0);ctx.moveTo(0,-r*5);ctx.lineTo(0,r*5);ctx.stroke();
+  ctx.restore();
+}
+function drawSpace(t,alpha=1,emerge=0){
+  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#020107';ctx.fillRect(0,0,W,H);
   const cx=W/2,cy=H/2;
-  const vis=step(7.5,9.4,t);
-  const grow=step(8.1,11.8,t);
-
-  for(const a of stars){
-
-    gc.globalAlpha=vis*(
-      .22+.78*(.5+.5*Math.sin(t*(1+a.z)+a.p))
-    );
-
-    gc.fillStyle=a.z>.7?"#ffd9ee":"#c7d8ff";
-
-    const x=a.x*W;
-    const y=a.y*H;
-    const r=.6+a.z*2;
-
-    gc.fillRect(x,y,r,r);
-
-    if(a.z>.86){
-
-      gc.strokeStyle=gc.fillStyle;
-      gc.lineWidth=.8;
-
-      gc.beginPath();
-      gc.moveTo(x-9,y);
-      gc.lineTo(x+9,y);
-      gc.moveTo(x,y-9);
-      gc.lineTo(x,y+9);
-      gc.stroke();
+  const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.65);
+  glow.addColorStop(0,'rgba(38,8,27,.28)');glow.addColorStop(.55,'rgba(10,6,24,.13)');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  for(const s of stars){
+    const d=Math.hypot(s.x-.5,s.y-.5);
+    const arrive=clamp((emerge*1.55-d*.72)/.8);
+    if(arrive<=0)continue;
+    const tw=.28+.72*(.5+.5*Math.sin(t*s.speed+s.phase));
+    const x=((s.x+s.drift*t*.035)%1+1)%1*W,y=((s.y+Math.sin(t*.16+s.phase)*.003)%1+1)%1*H;
+    const a=arrive*tw;
+    ctx.fillStyle=`rgba(255,232,244,${a*(s.flare?.9:.7)})`;
+    ctx.beginPath();ctx.arc(x,y,s.r*DPR*(s.flare?1.05:1),0,Math.PI*2);ctx.fill();
+    if(s.flare&&a>.28)drawFlare(x,y,s.r*DPR*2,a*alpha*.58,Math.sin(t+s.phase)*.12);
+  }
+  // faint drifting star streaks
+  for(let i=0;i<5;i++){
+    const p=(t*.075+i*.23)%1,x=lerp(-W*.1,W*1.1,p),y=H*(.15+i*.16)+Math.sin(t*.4+i)*18*DPR;
+    ctx.globalAlpha=alpha*emerge*.22;ctx.strokeStyle='#ffd7e8';ctx.lineWidth=1*DPR;
+    ctx.beginPath();ctx.moveTo(x-24*DPR,y-8*DPR);ctx.lineTo(x,y);ctx.stroke();
+  }
+  ctx.restore();
+}
+function pointInPoly(x,y,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+  const intersect=((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi+1e-9)+xi);if(intersect)inside=!inside;
+}return inside;}
+let particles=[],baranTargets=[];
+function heartPolygon(){const p=[];for(let i=0;i<260;i++){const a=i/260*Math.PI*2;const x=16*Math.pow(Math.sin(a),3);const y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));p.push([x/18,y/18]);}return p;}
+function makeTextTargets(word,count){
+  const c=document.createElement('canvas');c.width=1100;c.height=360;const g=c.getContext('2d',{willReadFrequently:true});
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='bold 250px Arial, sans-serif';g.fillText(word,550,180);
+  const d=g.getImageData(0,0,c.width,c.height).data,pts=[];
+  for(let y=0;y<c.height;y+=4)for(let x=0;x<c.width;x+=4)if(d[(y*c.width+x)*4+3]>100)pts.push({x:(x/c.width-.5),y:(y/c.height-.5)});
+  const out=[];for(let i=0;i<count;i++){const p=pts[Math.floor(i*pts.length/count)]||{x:0,y:0};out.push(p);}return out;
+}
+function makeParticles(){
+  const poly=heartPolygon(),raw=[];
+  for(let y=-.92;y<=.92;y+=.052)for(let x=-.98;x<=.98;x+=.052)if(pointInPoly(x,y,poly)&&Math.random()>.12)raw.push({x,y});
+  // distribute a dense, slightly irregular field of alma fragments
+  raw.sort(()=>Math.random()-.5);const count=Math.min(582,raw.length);const selected=raw.slice(0,count);
+  baranTargets=makeTextTargets('baran',count);
+  particles=selected.map((p,i)=>({
+    hx:W/2+p.x*W*.31,hy:H*.49+p.y*H*.245,
+    sx:rand(-W*.15,W*1.15),sy:rand(-H*.12,H*1.12),
+    bx:W/2+baranTargets[i].x*W*.80,by:H*.51+baranTargets[i].y*H*.42,
+    rot:rand(-Math.PI,Math.PI),phase:rand(0,6.28),edge:Math.random()<.18,
+    vx:rand(-1,1),vy:rand(-1,1)
+  }));
+}
+function meteorGeometry(p){return {x:lerp(-W*.14,W*1.14,p),y:lerp(H*.34,H*.65,p)};}
+function drawMeteor(p,t){
+  const m=meteorGeometry(p),tail=220*DPR;
+  ctx.save();ctx.translate(m.x,m.y);ctx.rotate(.255);
+  const g=ctx.createLinearGradient(-tail,0,20*DPR,0);g.addColorStop(0,'rgba(255,70,130,0)');g.addColorStop(.55,'rgba(255,130,180,.20)');g.addColorStop(.9,'rgba(255,218,237,.85)');g.addColorStop(1,'rgba(255,255,255,1)');
+  ctx.strokeStyle=g;ctx.lineWidth=7*DPR;ctx.shadowColor='#ff6baf';ctx.shadowBlur=26*DPR;
+  ctx.beginPath();ctx.moveTo(-tail,0);ctx.lineTo(0,0);ctx.stroke();
+  const hg=ctx.createRadialGradient(0,0,0,0,0,30*DPR);hg.addColorStop(0,'#fff');hg.addColorStop(.18,'#ffe9f4');hg.addColorStop(.48,'#ff73b4');hg.addColorStop(1,'rgba(255,55,120,0)');
+  ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,0,30*DPR,0,Math.PI*2);ctx.fill();ctx.restore();
+  for(let i=0;i<18;i++){const q=i/18,x=m.x-rand(0,tail),y=m.y-rand(-15,15)*DPR;ctx.fillStyle=`rgba(255,220,239,${rand(.15,.7)})`;ctx.beginPath();ctx.arc(x,y,rand(.6,2.4)*DPR,0,Math.PI*2);ctx.fill();}
+}
+function drawAlma(x,y,rot,size,alpha,glitch=0){
+  if(alpha<=.005)return;
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=alpha;
+  ctx.font=`600 ${size}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor='#ff4d83';ctx.shadowBlur=9*DPR;ctx.fillStyle='#ff477c';
+  if(glitch>.5){ctx.fillText('alma',rand(-1,1)*DPR,rand(-1,1)*DPR);}
+  ctx.fillText('alma',0,0);ctx.restore();
+}
+function drawHeart(t,mode){
+  const build=smooth((t-11.65)/2.35),pulse=1+.025*Math.sin(t*5.1);
+  const meteorStart=16.0,meteorP=clamp((t-meteorStart)/1.25);
+  const finalP=smooth((t-19.35)/1.55);
+  const fade=1-smooth((t-22.55)/1.55);
+  const phraseP=clamp((t-16.55)/2.55);
+  const phrase='I love youuuuuuuuuuuuuuuuuuuuuuu';
+  ctx.save();
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i];
+    let x=lerp(p.sx,p.hx,build),y=lerp(p.sy,p.hy,build),rot=lerp(p.rot,0,build);
+    const beat= t>14?pulse:1;
+    x=W/2+(x-W/2)*beat;y=H*.49+(y-H*.49)*beat;
+    // only the strip touched by the meteor breaks apart
+    if(t>meteorStart&&t<19.35){
+      const aX=-W*.14,aY=H*.34,bX=W*1.14,bY=H*.65;
+      const dx=bX-aX,dy=bY-aY,l2=dx*dx+dy*dy;
+      const along=clamp(((p.hx-aX)*dx+(p.hy-aY)*dy)/l2);
+      const px=aX+along*dx,py=aY+along*dy,dist=Math.hypot(p.hx-px,p.hy-py);
+      const hit=clamp((meteorP-along)*4)*clamp((100*DPR-dist)/(100*DPR));
+      if(hit>0){const side=(p.hy-py)>=0?1:-1;const force=hit*(25+75*(1-dist/(100*DPR)))*DPR;x+=side*force*.22+p.vx*force*.25;y+=side*force*.75+p.vy*force*.25;rot+=hit*p.vx*1.8;}
     }
-  }
-
-  gc.globalAlpha=1;
-
-  const size=Math.min(W,H)*.29*
-    (.18+.82*grow)*
-    (1+.045*Math.sin(t*4.9));
-
-  const aura=gc.createRadialGradient(
-    cx,cy,0,cx,cy,size*1.6
-  );
-
-  aura.addColorStop(
-    0,"rgba(255,45,115,"+(.3*grow)+")"
-  );
-
-  aura.addColorStop(1,"rgba(255,45,115,0)");
-
-  gc.fillStyle=aura;
-  gc.fillRect(0,0,W,H);
-
-  gc.font="bold "+Math.max(6,size*.068)+
-    "px Courier New,monospace";
-
-  gc.textAlign="center";
-  gc.textBaseline="middle";
-
-  for(let row=0;row<42;row++){
-
-    let letter=0;
-
-    for(let col=0;col<57;col++){
-
-      const x=(col-28)/24;
-      const y=(20-row)/16;
-
-      if((x*x+y*y-1)**3-x*x*y*y*y>0)continue;
-
-      const a=step(0,.35,grow)*
-        (.78+.22*Math.sin(t*3+row*.23+col*.15));
-
-      const d=Math.hypot(x,y);
-
-      gc.globalAlpha=a;
-
-      gc.fillStyle=d<.33?"#fff1f7":
-        d<.67?"#ff97c7":"#ff347e";
-
-      gc.fillText(
-        WORD[letter++%WORD.length],
-        cx+x*size,
-        cy-y*size
-      );
+    if(t>19.35){
+      const scatter=(1-finalP)*Math.sin(i*12.7+t*3)*25*DPR;
+      x=lerp(x+scatter,p.bx,finalP);y=lerp(y-scatter,p.by,finalP);rot=lerp(rot,0,finalP);
     }
+    const flicker=p.edge&&Math.random()<.035?.25:1;
+    const size=(11.2+Math.sin(p.phase+t*2)*.7)*DPR;
+    drawAlma(x+(p.edge?rand(-1.3,1.3)*DPR:0),y,rot,size,fade*flicker, p.edge?1:0);
   }
-
-  gc.globalAlpha=1;
-}
-
-// ورود به مردمک و ظاهر شدن قلب
-
-function render(t){
-
-  if(t>=10.3){
-    galaxy(t);
-    ctx.drawImage(space,0,0);
-    return;
+  // One alma fragment comes toward the viewer, blooms out of focus, then joins the heart.
+  const hero=smooth((t-11.1)/.7)*(1-smooth((t-12.15)/.48));
+  if(hero>.001){ctx.save();ctx.globalAlpha=hero*.78;ctx.translate(W*.52,H*.48);ctx.rotate(-.16);ctx.filter=`blur(${(1-hero)*7*DPR}px)`;ctx.font=`bold ${lerp(22,Math.min(W,H)*.30,hero)}px Georgia,serif`;ctx.textAlign='center';ctx.fillStyle='#ff5a8b';ctx.shadowColor='#ff2e70';ctx.shadowBlur=45*DPR;ctx.fillText('alma',0,0);ctx.restore();}
+  if(t>16.0&&t<17.45)drawMeteor(meteorP,t);
+  if(t>16.55&&t<19.2){
+    const x=lerp(-W*.8,W*1.45,phraseP),y=lerp(H*.34,H*.65,phraseP);
+    ctx.save();ctx.translate(x,y);ctx.rotate(.255);ctx.font=`bold ${Math.max(18,Math.min(30,W*.035))}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffdce9';ctx.shadowColor='#ff4c89';ctx.shadowBlur=22*DPR;ctx.fillText(phrase,0,0);ctx.restore();
   }
-
-  const cam=camera(t);
-
-  warp(gaze(t));
-  photo(ctx,cam);
-
-  const alpha=step(.75,2.0,t);
-  if(alpha>0)ascii(cam,alpha);
-
-  if(t<7.5)return;
-
-  galaxy(t);
-
-  const p=eyes[0];
-  const progress=step(7.5,10.3,t);
-
-  const x=W/2+(p.x-cam.x)*cam.s;
-  const y=H/2+(p.y-cam.y)*cam.s;
-
-  const r=lerp(
-    Math.max(8,p.r*cam.s*.35),
-    Math.hypot(W,H)*.8,
-    progress
-  );
-
-  gc.globalCompositeOperation="destination-in";
-
-  const mask=gc.createRadialGradient(
-    x,y,r*.72,x,y,r
-  );
-
-  mask.addColorStop(0,"#000");
-  mask.addColorStop(1,"transparent");
-
-  gc.fillStyle=mask;
-  gc.fillRect(0,0,W,H);
-
-  gc.globalCompositeOperation="source-over";
-
-  ctx.drawImage(space,0,0);
+  ctx.restore();
 }
-
-function frame(now){
-
-  if(stage!=="play")return;
-
-  const t=(now-startTime)/1000;
-
-  render(Math.min(t,LENGTH));
-
-  if(t<LENGTH){
-    raf=requestAnimationFrame(frame);
-  }else{
-    stage="end";
-    if(rec&&rec.state==="recording")rec.stop();
+function irisDetail(t,zoom){
+  const r=Math.min(W,H)*.425;
+  ctx.save();ctx.translate(W/2,H/2);
+  // Fine radial fibers follow the warm brown iris in the supplied portrait.
+  ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
+  const inner=r*.49,outer=r*.98;
+  for(let i=0;i<irisFibers.length;i++){
+    const f=irisFibers[i],a=f.a+Math.sin(t*.35+i)*.002;
+    const r0=inner+(f.inner-.49)*r,r1=inner+(outer-inner)*f.outer;
+    ctx.strokeStyle=f.tone?`rgba(151,76,42,${f.alpha})`:`rgba(194,112,57,${f.alpha})`;
+    ctx.lineWidth=f.width*DPR;ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.stroke();
   }
+  ctx.restore();
+  const shift=Math.sin(t*1.7)*5*DPR;
+  const pg=ctx.createRadialGradient(shift,-3*DPR,2*DPR,shift,0,r*.5);pg.addColorStop(0,'rgba(0,0,0,.24)');pg.addColorStop(.7,'rgba(10,5,5,.12)');pg.addColorStop(1,'rgba(20,8,5,0)');
+  ctx.fillStyle=pg;ctx.beginPath();ctx.arc(shift,0,r*.5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
 }
-
-function begin(){
-
-  if(!maskReady||!eyes.length)return;
-
-  cancelAnimationFrame(raf);
-
-  stage="play";
-  lastGaze=99;
-
-  $("panel").classList.add("hidden");
-  $("tools").classList.add("hidden");
-
-  render(0);
-
-  startTime=performance.now();
-  raf=requestAnimationFrame(frame);
-}
-
-$("start").onclick=$("replay").onclick=begin;
-
-function edit(){
-
-  if(rec)return;
-
-  cancelAnimationFrame(raf);
-
-  stage="eyes";
-
-  $("panel").classList.remove("hidden");
-  $("tools").classList.add("hidden");
-
-  update();
-  preview();
-}
-
-$("edit").onclick=edit;
-
-addEventListener("keydown",e=>{
-
-  if(stage!=="play"&&stage!=="end")return;
-
-  if(e.key.toLowerCase()==="h")
-    $("tools").classList.toggle("hidden");
-
-  if(e.key==="Escape")edit();
-
-  if(e.key.toLowerCase()==="r"&&!rec)begin();
-});
-
-// ذخیره مستقیم ویدیو
-
-$("record").onclick=()=>{
-
-  if(!window.MediaRecorder||!c.captureStream){
-
-    $("hint").textContent=
-      "مرورگر ضبط مستقیم ندارد؛ از ضبط صفحه استفاده کن.";
-
-    return;
+function loop(now){
+  if(!ready)return;
+  if(!last)last=now;
+  const elapsed=Math.min(DURATION,(now-(window.__startTime||now))/1000);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(elapsed<3.2){
+    const z=lerp(1.15,1.25,smooth(elapsed/3.2));
+    drawPortrait(ascii||portrait,z,1);
+    // A very soft warm lift keeps the portrait bright without bleaching skin.
+    const vg=ctx.createRadialGradient(W*.5,H*.42,Math.min(W,H)*.12,W*.5,H*.48,Math.max(W,H)*.72);
+    vg.addColorStop(0,'rgba(255,214,192,.025)');vg.addColorStop(1,'rgba(0,0,0,.28)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  } else if(elapsed<7.6){
+    const p=smooth((elapsed-3.2)/4.4),z=lerp(1.25,4.35,p);
+    const reveal=smooth((elapsed-3.2)/.58);
+    drawPortrait(ascii||portrait,z,1-reveal);
+    drawPortrait(portrait,z,reveal);
+    drawBlink(elapsed,z);
+    const ex=(EYE_SOURCE.x-CROP.x)/CROP.w*W,ey=(EYE_SOURCE.y-CROP.y)/CROP.h*H;
+    const shimmer=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.min(W,H)*.42);
+    shimmer.addColorStop(0,'rgba(255,210,190,.025)');shimmer.addColorStop(1,'rgba(0,0,0,.16)');ctx.fillStyle=shimmer;ctx.fillRect(0,0,W,H);
+  } else if(elapsed<10.15){
+    const p=smooth((elapsed-7.6)/2.55),z=lerp(4.35,9.6,p);
+    drawPortrait(portrait,z,1);drawBlink(elapsed,z);
+    if(p>.22)irisDetail(elapsed,z);
+    // Stars begin inside the pupil before the eye fades away.
+    const portal=smooth((elapsed-9.15)/.95);
+    if(portal>0){drawSpace(elapsed,portal,portal);}
+  } else if(elapsed<11.65){
+    drawSpace(elapsed,1,1);
+    const fadeEye=1-smooth((elapsed-10.05)/1.25);
+    if(fadeEye>0){drawPortrait(portrait,9.6,fadeEye);irisDetail(elapsed,9.6);}
+  } else {
+    drawSpace(elapsed,1,1);
+    drawHeart(elapsed);
   }
-
-  try{
-
-    const stream=c.captureStream(30);
-
-    const type=[
-      "video/webm;codecs=vp9",
-      "video/webm;codecs=vp8",
-      "video/mp4"
-    ].find(t=>MediaRecorder.isTypeSupported(t));
-
-    rec=new MediaRecorder(
-      stream,
-      type?{mimeType:type,videoBitsPerSecond:6500000}:{}
-    );
-
-    const parts=[];
-
-    rec.ondataavailable=e=>{
-      if(e.data.size)parts.push(e.data);
-    };
-
-    rec.onstop=()=>{
-
-      const mime=rec.mimeType||"video/webm";
-
-      const url=URL.createObjectURL(
-        new Blob(parts,{type:mime})
-      );
-
-      const a=document.createElement("a");
-
-      a.href=url;
-      a.download="alma-eye."+
-        (mime.includes("mp4")?"mp4":"webm");
-
-      a.click();
-
-      stream.getTracks().forEach(t=>t.stop());
-
-      rec=null;
-
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
-    };
-
-    rec.start();
-    begin();
-
-  }catch(e){
-
-    rec=null;
-
-    $("hint").textContent=
-      "ضبط مستقیم شروع نشد؛ از ضبط صفحه استفاده کن.";
-  }
-};
-
-resize();
-update();
-
-fetch(PHOTO)
-  .then(r=>{
-    if(!r.ok)throw Error();
-    return r.blob();
-  })
-  .then(b=>{
-    if(!loadID)load(b);
-  })
-  .catch(()=>{
-    if(!loadID)
-      $("hint").textContent=
-        "اگر عکس خودکار باز نشد، فایل عکس را انتخاب کن.";
-  });
-
+  // End on a clean, gentle fade to black.
+  if(elapsed>22.55){ctx.fillStyle=`rgba(0,0,0,${smooth((elapsed-22.55)/1.55)})`;ctx.fillRect(0,0,W,H);}
+  if(elapsed>=DURATION){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);return;}
+  requestAnimationFrame(loop);
+}
+// Start automatically as soon as the portrait has decoded.
+window.__startTime=performance.now();
+})();
 </script>
 </body>
 </html>
