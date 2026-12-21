@@ -1,515 +1,494 @@
-<!DOCTYPE html>
-<html lang="en">
+
+<!doctype html>
+<html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Love Heart</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      background-color: #060208;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    canvas {
-      display: block;
-      width: min(800px, 100vmin);
-      height: min(800px, 100vmin);
-      background-color: #060208;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050208">
+<title>Eye to Heart ♡</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050208}
+body{overscroll-behavior:none}
+canvas{display:block;width:100vw;height:100dvh;background:#050208}
+</style>
 </head>
 <body>
-  <canvas id="canvas" width="800" height="800"></canvas>
+<canvas id="scene" aria-label="Eye to heart animation"></canvas>
+<script>
+(()=>{
+'use strict';
 
-  <script>
-    (() => {
-      const SC = 21;
-      const OY = 20;
-      const DURATION = 10;
-      const TICK = 16;
-      const ANIM = 42;
-      const LIFT = 34;
-      const GAP = 7;
-      const SIZES = [9, 10, 11, 12];
-      const FONT = "Arial";
-      const BG = "#060208";
-      const WIDTH = 800;
-      const HEIGHT = 800;
+const PHOTO_DATA='./eye-band.webp';
+const canvas=document.getElementById('scene');
+const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
+const image=new Image();
 
-      const PHRASES = [
-        "I love you", "Seni seviyorum", "دوستت دارم", "Je t'aime",
-        "Ich liebe dich", "Ti amo", "Eu te amo", "Я тебя люблю",
-        "사랑해", "愛してる", "我爱你", "मैं तुमसे प्यार करता हूँ",
-        "Σ' αγαπώ", "Ik hou van jou", "Jag älskar dig", "Kocham cię",
-        "ฉันรักเธอ", "Anh yêu em", "Aku cinta kamu", "Я тебе кохаю",
-      ];
+let W=0,H=0,DPR=1,ready=false,start=0,raf=0;
 
-      class SeededRandom {
-        constructor(seed) {
-          this.N = 624;
-          this.M = 397;
-          this.MATRIX_A = 0x9908b0df;
-          this.UPPER_MASK = 0x80000000;
-          this.LOWER_MASK = 0x7fffffff;
-          this.mt = new Uint32Array(this.N);
-          this.mti = this.N + 1;
-          this.initByArray([seed >>> 0]);
-        }
+const DURATION=19.5;
+const SRC={w:640,h:257,eyeX:490,eyeY:143,irisR:26};
 
-        initGenrand(s) {
-          this.mt[0] = s >>> 0;
-          for (this.mti = 1; this.mti < this.N; this.mti++) {
-            const prev = this.mt[this.mti - 1] ^ (this.mt[this.mti - 1] >>> 30);
-            this.mt[this.mti] = (Math.imul(1812433253, prev) + this.mti) >>> 0;
-          }
-        }
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 
-        initByArray(initKey) {
-          this.initGenrand(19650218);
-          let i = 1;
-          let j = 0;
-          let k = this.N > initKey.length ? this.N : initKey.length;
-          for (; k > 0; k--) {
-            const prev = this.mt[i - 1] ^ (this.mt[i - 1] >>> 30);
-            this.mt[i] = ((this.mt[i] ^ Math.imul(prev, 1664525)) + initKey[j] + j) >>> 0;
-            i++;
-            j++;
-            if (i >= this.N) {
-              this.mt[0] = this.mt[this.N - 1];
-              i = 1;
-            }
-            if (j >= initKey.length) {
-              j = 0;
-            }
-          }
-          for (k = this.N - 1; k > 0; k--) {
-            const prev = this.mt[i - 1] ^ (this.mt[i - 1] >>> 30);
-            this.mt[i] = ((this.mt[i] ^ Math.imul(prev, 1566083941)) - i) >>> 0;
-            i++;
-            if (i >= this.N) {
-              this.mt[0] = this.mt[this.N - 1];
-              i = 1;
-            }
-          }
-          this.mt[0] = 0x80000000;
-        }
+function seeded(n){
+ let x=(n|0)+0x6D2B79F5;
+ x=Math.imul(x^x>>>15,x|1);
+ x^=x+Math.imul(x^x>>>7,x|61);
+ return ((x^x>>>14)>>>0)/4294967296;
+}
 
-        int32() {
-          let y;
-          const mag01 = [0x0, this.MATRIX_A];
-          if (this.mti >= this.N) {
-            let kk;
-            for (kk = 0; kk < this.N - this.M; kk++) {
-              y = (this.mt[kk] & this.UPPER_MASK) | (this.mt[kk + 1] & this.LOWER_MASK);
-              this.mt[kk] = this.mt[kk + this.M] ^ (y >>> 1) ^ mag01[y & 0x1];
-            }
-            for (; kk < this.N - 1; kk++) {
-              y = (this.mt[kk] & this.UPPER_MASK) | (this.mt[kk + 1] & this.LOWER_MASK);
-              this.mt[kk] = this.mt[kk + (this.M - this.N)] ^ (y >>> 1) ^ mag01[y & 0x1];
-            }
-            y = (this.mt[this.N - 1] & this.UPPER_MASK) | (this.mt[0] & this.LOWER_MASK);
-            this.mt[this.N - 1] = this.mt[this.M - 1] ^ (y >>> 1) ^ mag01[y & 0x1];
-            this.mti = 0;
-          }
-          y = this.mt[this.mti++];
-          y ^= y >>> 11;
-          y ^= (y << 7) & 0x9d2c5680;
-          y ^= (y << 15) & 0xefc60000;
-          y ^= y >>> 18;
-          return y >>> 0;
-        }
+function resize(){
+ W=Math.max(1,innerWidth);
+ H=Math.max(1,innerHeight);
+ DPR=Math.min(devicePixelRatio||1,1.5);
 
-        random() {
-          const a = this.int32() >>> 5;
-          const b = this.int32() >>> 6;
-          return (a * 67108864.0 + b) / 9007199254740992.0;
-        }
+ canvas.width=Math.round(W*DPR);
+ canvas.height=Math.round(H*DPR);
 
-        uniform(a, b) {
-          return a + (b - a) * this.random();
-        }
+ ctx.setTransform(DPR,0,0,DPR,0,0);
 
-        randbelow(n) {
-          if (n <= 0) return 0;
-          const k = Math.ceil(Math.log2(n));
-          while (true) {
-            const r = this.int32() >>> (32 - k);
-            if (r < n) return r;
-          }
-        }
+ if(ready)buildHeart();
+}
 
-        choice(seq) {
-          return seq[this.randbelow(seq.length)];
-        }
+addEventListener('resize',resize,{passive:true});
 
-        shuffle(arr) {
-          for (let i = arr.length - 1; i > 0; i--) {
-            const j = this.randbelow(i + 1);
-            const tmp = arr[i];
-            arr[i] = arr[j];
-            arr[j] = tmp;
-          }
-        }
-      }
+function baseScale(){
+ return Math.min(W/SRC.w,H/SRC.h);
+}
 
-      const canvas = document.getElementById("canvas");
-      const ctx = canvas.getContext("2d");
-      const dpr = Math.max(1, window.devicePixelRatio || 1);
-      canvas.width = WIDTH * dpr;
-      canvas.height = HEIGHT * dpr;
+function camera(t){
+ const base=baseScale();
+ let z,cx=SRC.w/2,cy=SRC.h/2;
 
-      const rng = new SeededRandom(11);
-      const _fontCache = new Map();
+ if(t<3.1){
+  z=lerp(.98,1.08,smooth(t/3.1));
+ }
+ else if(t<7.55){
+  const p=smooth((t-3.1)/4.45);
+  z=lerp(1.08,4.25,p);
+  cx=lerp(SRC.w/2,SRC.eyeX,p);
+  cy=lerp(SRC.h/2,SRC.eyeY,p);
+ }
+ else{
+  const p=smooth((t-7.55)/1.7);
+  z=lerp(4.25,5.15,p);
+  cx=SRC.eyeX;
+  cy=SRC.eyeY;
+ }
 
-      function fontString(size) {
-        return `bold ${size}pt ${FONT}`;
-      }
+ return {scale:base*z,cx,cy};
+}
 
-      function fontMetrics(size) {
-        if (!_fontCache.has(size)) {
-          ctx.save();
-          ctx.font = fontString(size);
-          const sample = ctx.measureText("Ág愛ض");
-          const ascent = sample.fontBoundingBoxAscent || size * (96 / 72) * 0.92;
-          const descent = sample.fontBoundingBoxDescent || size * (96 / 72) * 0.25;
-          ctx.restore();
-          _fontCache.set(size, {
-            font: fontString(size),
-            linespace: Math.ceil(ascent + descent),
-          });
-        }
-        return _fontCache.get(size);
-      }
+function drawEyePhoto(t,alpha=1){
+ const cam=camera(Math.min(t,9.25));
 
-      function measureText(size, text) {
-        ctx.save();
-        ctx.font = fontMetrics(size).font;
-        const w = ctx.measureText(text).width;
-        ctx.restore();
-        return w;
-      }
+ ctx.save();
+ ctx.globalAlpha=alpha;
+ ctx.translate(W/2,H/2);
+ ctx.scale(cam.scale,cam.scale);
+ ctx.translate(-cam.cx,-cam.cy);
 
-      function heart(a) {
-        const x = 16 * (Math.sin(a) ** 3);
-        const y = (
-          13 * Math.cos(a)
-          - 5 * Math.cos(2 * a)
-          - 2 * Math.cos(3 * a)
-          - Math.cos(4 * a)
-        );
-        return [x * SC, y * SC + OY];
-      }
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(image,0,0,SRC.w,SRC.h);
 
-      function hx(c) {
-        return "#" + c
-          .map((v) => Math.floor(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0"))
-          .join("");
-      }
+ if(t>6.9&&t<9.5)drawIrisFibres(t);
 
-      function mix(a, b, k) {
-        return [
-          a[0] + (b[0] - a[0]) * k,
-          a[1] + (b[1] - a[1]) * k,
-          a[2] + (b[2] - a[2]) * k,
-        ];
-      }
+ const blink=Math.max(
+  blinkPulse(t,5.45,.22),
+  blinkPulse(t,8.05,.20)
+ );
 
-      function dim(c, k) {
-        return [c[0] * k, c[1] * k, c[2] * k];
-      }
+ if(blink>.01)drawBlink(blink);
 
-      const POLY = Array.from({ length: 720 }, (_, i) => heart((2 * Math.PI * i) / 720));
-      const EDGES = POLY.map((p, i) => [p, POLY[(i + 1) % POLY.length]]);
-      const YMAX = Math.max(...POLY.map((p) => p[1]));
-      const YMIN = Math.min(...POLY.map((p) => p[1]));
-      const CY = (YMAX + YMIN) / 2;
+ ctx.restore();
+}
 
-      function spans(y) {
-        const xs = [];
-        for (const [[x1, y1], [x2, y2]] of EDGES) {
-          if ((y1 <= y && y < y2) || (y2 <= y && y < y1)) {
-            xs.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1));
-          }
-        }
-        xs.sort((a, b) => a - b);
-        const out = [];
-        for (let i = 0; i + 1 < xs.length; i += 2) {
-          out.push([xs[i], xs[i + 1]]);
-        }
-        return out;
-      }
+function blinkPulse(t,c,d){
+ const q=Math.abs(t-c)/(d/2);
+ return q<1?Math.pow(1-q,.65):0;
+}
 
-      function intersect(A, B) {
-        const out = [];
-        for (const a of A) {
-          for (const b of B) {
-            const lo = Math.max(a[0], b[0]);
-            const hi = Math.min(a[1], b[1]);
-            if (hi - lo > 14) {
-              out.push([lo, hi]);
-            }
-          }
-        }
-        return out;
-      }
+function drawBlink(b){
+ const x=SRC.eyeX,y=SRC.eyeY,r=SRC.irisR;
 
-      function* phraseCycle() {
-        while (true) {
-          const order = PHRASES.slice();
-          rng.shuffle(order);
-          for (const item of order) {
-            yield item;
-          }
-        }
-      }
+ ctx.save();
+ ctx.globalAlpha=b*.9;
 
-      function mathDist(x, y) {
-        return Math.hypot(x / (16 * SC), (y - CY) / (14.5 * SC));
-      }
+ const g=ctx.createLinearGradient(
+  0,y-r*1.25,0,y+r*.75
+ );
 
-      function build() {
-        const cycle = phraseCycle();
-        const rowH = Math.max(...SIZES.map((z) => fontMetrics(z).linespace)) + 4;
-        const half = rowH / 2;
-        const placed = [];
+ g.addColorStop(0,'#8e5c48');
+ g.addColorStop(.55,'#bd8568');
+ g.addColorStop(1,'#704438');
 
-        let y = YMAX - half;
-        while (y > YMIN + half) {
-          const row = intersect(spans(y + half), spans(y - half));
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.moveTo(x-r*2.15,y-r*.35);
+ ctx.quadraticCurveTo(x,y-r*.95,x+r*2.1,y-r*.28);
+ ctx.lineTo(x+r*2.1,y+r*.35);
+ ctx.quadraticCurveTo(x,y+r*.7,x-r*2.15,y+r*.35);
+ ctx.closePath();
+ ctx.fill();
 
-          for (let [lo, hi] of row) {
-            lo += 4;
-            hi -= 4;
-            let cur = lo + rng.uniform(0, 8);
-            const line = [];
+ ctx.strokeStyle='rgba(53,30,27,.7)';
+ ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.moveTo(x-r*2.1,y-r*.3);
+ ctx.quadraticCurveTo(x,y-r*.85,x+r*2.1,y-r*.25);
+ ctx.stroke();
 
-            while (true) {
-              let fit = null;
-              for (let attempt = 0; attempt < 10; attempt++) {
-                const text = cycle.next().value;
-                const size = rng.choice(SIZES);
-                const w = measureText(size, text);
-                if (cur + w <= hi) {
-                  fit = [text, size, w];
-                  break;
-                }
-              }
-              if (!fit) break;
-              const [text, size, w] = fit;
-              line.push([cur + w / 2, text, size, w]);
-              cur += w + GAP;
-            }
+ ctx.restore();
+}
 
-            if (line.length === 0) continue;
+const fibres=Array.from({length:190},(_,i)=>({
+ a:seeded(i+10)*Math.PI*2,
+ r0:.48+seeded(i+240)*.13,
+ r1:.72+seeded(i+480)*.27,
+ w:.45+seeded(i+720)*.8,
+ light:i%3===0
+}));
 
-            if (line.length > 1) {
-              const last = line[line.length - 1];
-              const left = hi - (last[0] + last[3] / 2);
-              for (let i = 0; i < line.length; i++) {
-                line[i][0] += (left * i) / (line.length - 1);
-              }
-            } else {
-              line[0][0] = (lo + hi) / 2;
-            }
+function drawIrisFibres(t){
+ const x=SRC.eyeX,y=SRC.eyeY,r=SRC.irisR;
 
-            for (let i = 0; i < line.length; i++) {
-              const [x, text, size] = line[i];
-              const edge = i === 0 || i === line.length - 1;
-              placed.push({ x, y, text, size, edge });
-            }
-          }
+ ctx.save();
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.clip();
 
-          y -= rowH;
-        }
+ for(let i=0;i<fibres.length;i++){
+  const f=fibres[i];
+  const a=f.a+Math.sin(t*.8+i)*.006;
 
-        const wine = [0.58, 0.0, 0.09];
-        const crimson = [0.90, 0.05, 0.14];
-        const blood = [0.98, 0.10, 0.16];
+  ctx.strokeStyle=f.light
+   ?'rgba(230,164,103,.65)'
+   :'rgba(91,43,23,.68)';
 
-        for (const p of placed) {
-          const rad = Math.min(1.0, mathDist(p.x, p.y));
-          let base = mix(wine, crimson, 0.25 + 0.75 * rad);
-          base = mix(base, blood, rng.uniform(0, 0.35) + (p.edge ? 0.3 : 0));
-          p.color = base.map((v) => Math.min(1, v));
-          p.rad = rad;
-        }
+  ctx.lineWidth=f.w;
+  ctx.beginPath();
 
-        const edges = placed.filter((p) => p.edge);
-        const inner = placed.filter((p) => !p.edge);
+  ctx.moveTo(
+   x+Math.cos(a)*r*f.r0,
+   y+Math.sin(a)*r*f.r0
+  );
 
-        const twoPi = 2 * Math.PI;
-        edges.sort((a, b) => {
-          const aa = ((Math.atan2(a.x, a.y - CY) % twoPi) + twoPi) % twoPi;
-          const bb = ((Math.atan2(b.x, b.y - CY) % twoPi) + twoPi) % twoPi;
-          return aa - bb;
-        });
+  ctx.lineTo(
+   x+Math.cos(a)*r*f.r1,
+   y+Math.sin(a)*r*f.r1
+  );
 
-        for (const p of inner) {
-          p._sortKey = -p.rad + rng.uniform(0, 0.08);
-        }
-        inner.sort((a, b) => a._sortKey - b._sortKey);
+  ctx.stroke();
+ }
 
-        return edges.concat(inner);
-      }
+ const shift=Math.sin(t*1.4)*1.5;
 
-      const FLASH = [1.0, 0.78, 0.78];
-      const BGC = [
-        parseInt(BG.slice(1, 3), 16) / 255,
-        parseInt(BG.slice(3, 5), 16) / 255,
-        parseInt(BG.slice(5, 7), 16) / 255,
-      ];
+ const pupil=ctx.createRadialGradient(
+  x+shift,y-1,1,
+  x+shift,y,r*.48
+ );
 
-      const canvasItems = [];
-      const mainIds = [];
-      let active = [];
+ pupil.addColorStop(0,'rgba(0,0,0,.12)');
+ pupil.addColorStop(.75,'rgba(12,5,4,.10)');
+ pupil.addColorStop(1,'rgba(0,0,0,0)');
 
-      function clamp(v) {
-        return Math.max(0.0, Math.min(1.0, v));
-      }
+ ctx.fillStyle=pupil;
+ ctx.beginPath();
+ ctx.arc(x+shift,y,r*.48,0,Math.PI*2);
+ ctx.fill();
 
-      function mathSin(v) {
-        return Math.sin(Math.PI * v);
-      }
+ ctx.restore();
+}
 
-      function createTextItem(x, y, text, font, fill) {
-        const item = { x, y, text, font, fill };
-        canvasItems.push(item);
-        return item;
-      }
+const stars=Array.from({length:420},(_,i)=>({
+ x:seeded(i+100),
+ y:seeded(i+900),
+ r:.35+seeded(i+1700)*1.35,
+ p:seeded(i+2300)*6.28,
+ s:.5+seeded(i+2900)*1.8,
+ flare:i%13===0
+}));
 
-      function spawn(p) {
-        const x = p.x;
-        const y = -p.y;
-        const { size, text, color: c } = p;
-        const font = fontString(size);
-        const big = fontString(size + 1);
+function drawStars(t,alpha=1){
+ ctx.save();
 
-        const shadow = createTextItem(x + 2, y + 3, text, font, BG);
-        const halo = createTextItem(x, y, text, big, BG);
-        const main = createTextItem(x, y - LIFT, text, font, BG);
+ ctx.globalAlpha=alpha;
+ ctx.fillStyle='#050208';
+ ctx.fillRect(0,0,W,H);
 
-        p.shadow = shadow;
-        p.halo = halo;
-        p.main = main;
-        p.f = 0;
-        p.dx = rng.uniform(-10, 10);
+ const glow=ctx.createRadialGradient(
+  W/2,H/2,0,
+  W/2,H/2,Math.max(W,H)*.65
+ );
 
-        mainIds.push([main, c]);
-        active.push(p);
-      }
+ glow.addColorStop(0,'rgba(57,12,39,.32)');
+ glow.addColorStop(1,'rgba(0,0,0,0)');
 
-      function animate(p) {
-        p.f += 1;
-        const u = clamp(p.f / ANIM);
-        const e = 1 - (1 - u) ** 3;
-        const c = p.color;
-        const x = p.x;
-        const y = -p.y;
-        const hover = (1 - e) * LIFT;
-        const px = x + p.dx * (1 - e);
-        const py = y - hover;
+ ctx.fillStyle=glow;
+ ctx.fillRect(0,0,W,H);
 
-        p.shadow.fill = hx(mix(BGC, dim(c, 0.30), e));
-        p.halo.fill = hx(mix(BGC, dim(c, 0.20), e * e));
-        p.halo.x = px;
-        p.halo.y = py;
+ for(const s of stars){
+  const tw=.25+.75*(
+   .5+.5*Math.sin(t*s.s+s.p)
+  );
 
-        const flash = 0.75 * mathSin(clamp((u - 0.55) / 0.45));
-        const col = mix(mix(BGC, c, e ** 1.5), FLASH, flash);
-        p.main.fill = hx(col);
-        p.main.x = px;
-        p.main.y = py;
+  const x=s.x*W;
+  const y=s.y*H;
 
-        if (u >= 1) {
-          p.halo.x = x;
-          p.halo.y = y;
-          p.main.x = x;
-          p.main.y = y;
-          p.main.fill = hx(c);
-          return false;
-        }
-        return true;
-      }
+  ctx.globalAlpha=alpha*tw;
+  ctx.fillStyle=s.flare?'#ffe9f5':'#e9e4ff';
 
-      function render() {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = BG;
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.beginPath();
+  ctx.arc(x,y,s.r*(s.flare?1.5:1),0,Math.PI*2);
+  ctx.fill();
 
-        ctx.translate(WIDTH / 2, HEIGHT / 2);
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+  if(s.flare&&tw>.7){
+   ctx.strokeStyle='rgba(255,235,247,.8)';
+   ctx.lineWidth=.7;
+   ctx.beginPath();
+   ctx.moveTo(x-5,y);
+   ctx.lineTo(x+5,y);
+   ctx.moveTo(x,y-7);
+   ctx.lineTo(x,y+7);
+   ctx.stroke();
+  }
+ }
 
-        for (let i = 0; i < canvasItems.length; i++) {
-          const it = canvasItems[i];
-          ctx.font = it.font;
-          ctx.fillStyle = it.fill;
-          ctx.fillText(it.text, it.x, it.y);
-        }
-      }
+ ctx.restore();
+}
 
-      const ORDER = build();
-      let itemIndex = 0;
-      const RATE = ORDER.length / ((DURATION * 1000) / TICK);
-      let acc = 0.0;
-      let spawning = true;
+const phrases=[
+'I love you',
+'Seni seviyorum',
+'دوستت دارم',
+"Je t'aime",
+'Ich liebe dich',
+'Ti amo',
+'Eu te amo',
+'Я тебя люблю',
+'사랑해',
+'愛してる',
+'我爱你',
+'Ik hou van jou',
+'Jag älskar dig',
+'Kocham cię',
+'ฉันรักเธอ',
+'Anh yêu em',
+'Aku cinta kamu',
+'Я тебе кохаю',
+'Te quiero',
+'You are my world'
+];
 
-      function step() {
-        if (spawning) {
-          acc += RATE;
-          while (acc >= 1) {
-            acc -= 1;
-            if (itemIndex < ORDER.length) {
-              spawn(ORDER[itemIndex++]);
-            } else {
-              spawning = false;
-              break;
-            }
-          }
-          if (itemIndex >= ORDER.length) {
-            spawning = false;
-          }
-        }
+let heartItems=[];
 
-        active = active.filter((p) => animate(p));
-        render();
+function insideHeart(x,y){
+ const a=x*x+y*y-1;
+ return a*a*a-x*x*y*y*y<=0;
+}
 
-        if (!spawning && active.length === 0) {
-          shimmer();
-          return;
-        }
-        setTimeout(step, TICK);
-      }
+function buildHeart(){
+ heartItems=[];
 
-      function shimmer() {
-        if (mainIds.length === 0) return;
-        for (let k = 0; k < 1; k++) {
-          const [item, c] = rng.choice(mainIds);
-          item.fill = hx(mix(c, FLASH, 0.6));
-          render();
-          setTimeout(() => {
-            item.fill = hx(c);
-            render();
-          }, 260);
-        }
-        setTimeout(shimmer, 140);
-      }
+ const font=Math.max(7,Math.min(10,W*.018));
 
-      render();
-      setTimeout(step, 200);
-    })();
-  </script>
+ ctx.save();
+ ctx.font=`bold ${font}px Arial,sans-serif`;
+
+ let index=0;
+
+ for(let y=-.82;y<=.78;y+=.075){
+  let min=2,max=-2;
+
+  for(let x=-1.05;x<=1.05;x+=.012){
+   if(insideHeart(x,y)){
+    min=Math.min(min,x);
+    max=Math.max(max,x);
+   }
+  }
+
+  if(max<=min)continue;
+
+  let px=W/2+min*W*.36+2;
+  let end=W/2+max*W*.36-2;
+
+  while(px<end-24){
+   let phrase=phrases[
+    Math.floor(seeded(index+43)*phrases.length)
+   ];
+
+   let width=ctx.measureText(phrase).width;
+
+   if(px+width>end){
+    phrase=[
+     'I love you',
+     'Ti amo',
+     'دوستت دارم',
+     'Te quiero'
+    ][index%4];
+
+    width=ctx.measureText(phrase).width;
+   }
+
+   if(px+width>end)break;
+
+   const targetX=px+width/2;
+   const targetY=H*.51-y*H*.255;
+
+   heartItems.push({
+    text:phrase,
+    x:targetX,
+    y:targetY,
+    sx:seeded(index+500)*W,
+    sy:-30-seeded(index+800)*H,
+    rot:(seeded(index+1200)-.5)*.8,
+    phase:seeded(index+1600)*6.28,
+    color:index%5===0
+     ?'#ff8b9e'
+     :index%3===0
+      ?'#ff314d'
+      :'#e90035',
+    size:font
+   });
+
+   px+=width+3+seeded(index+2000)*3;
+   index++;
+  }
+ }
+
+ ctx.restore();
+}
+
+function drawHeart(t){
+ const build=smooth((t-11.0)/2.7);
+ const pulse=1+.022*Math.sin(t*4.8);
+ const fade=1-smooth((t-17.5)/1.7);
+
+ const glow=ctx.createRadialGradient(
+  W/2,H*.51,0,
+  W/2,H*.51,Math.min(W,H)*.48
+ );
+
+ glow.addColorStop(0,'rgba(255,0,55,.16)');
+ glow.addColorStop(1,'rgba(255,0,55,0)');
+
+ ctx.fillStyle=glow;
+ ctx.fillRect(0,0,W,H);
+
+ for(let i=0;i<heartItems.length;i++){
+  const p=heartItems[i];
+
+  const e=smooth(
+   build*1.08-(i%17)*.0015
+  );
+
+  let x=lerp(p.sx,p.x,e);
+  let y=lerp(p.sy,p.y,e);
+
+  x=W/2+(x-W/2)*pulse;
+  y=H*.51+(y-H*.51)*pulse;
+
+  const shimmer=.86+.14*Math.sin(t*2.2+p.phase);
+
+  ctx.save();
+  ctx.globalAlpha=fade*e*shimmer;
+  ctx.translate(x,y);
+  ctx.rotate(p.rot*(1-e));
+
+  ctx.font=`bold ${p.size}px Arial,sans-serif`;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillStyle=p.color;
+  ctx.shadowColor='#ff244f';
+  ctx.shadowBlur=4;
+
+  ctx.fillText(p.text,0,0);
+  ctx.restore();
+ }
+}
+
+function frame(now){
+ const t=Math.min(
+  DURATION,
+  (now-start)/1000
+ );
+
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ ctx.fillStyle='#050208';
+ ctx.fillRect(0,0,W,H);
+
+ if(t<8.25){
+  drawEyePhoto(t,1);
+ }
+
+ if(t>=8.25&&t<11.1){
+  const p=smooth((t-8.25)/2.85);
+
+  drawEyePhoto(t,1-p);
+  drawStars(t,p);
+
+  const cam=camera(9.25);
+
+  const px=W/2+(SRC.eyeX-cam.cx)*cam.scale;
+  const py=H/2+(SRC.eyeY-cam.cy)*cam.scale;
+
+  const radius=lerp(
+   SRC.irisR*cam.scale*.22,
+   Math.hypot(W,H)*.8,
+   p
+  );
+
+  ctx.save();
+  ctx.globalAlpha=1-p;
+  ctx.strokeStyle='rgba(255,211,235,.9)';
+  ctx.lineWidth=2;
+  ctx.shadowColor='#ff8bc0';
+  ctx.shadowBlur=18;
+  ctx.beginPath();
+  ctx.arc(px,py,radius,0,Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+ }
+
+ if(t>=10.8){
+  drawStars(t,1);
+  drawHeart(t);
+ }
+
+ if(t>18.3){
+  ctx.fillStyle=`rgba(0,0,0,${smooth((t-18.3)/1.2)})`;
+  ctx.fillRect(0,0,W,H);
+ }
+
+ if(t<DURATION){
+  raf=requestAnimationFrame(frame);
+ }else{
+  ctx.fillStyle='#000';
+  ctx.fillRect(0,0,W,H);
+ }
+}
+
+image.onload=()=>{
+ ready=true;
+ resize();
+ buildHeart();
+ start=performance.now();
+ raf=requestAnimationFrame(frame);
+};
+
+image.onerror=()=>{
+ ctx.fillStyle='#000';
+ ctx.fillRect(0,0,W,H);
+};
+
+resize();
+image.src=PHOTO_DATA;
+
+})();
+</script>
 </body>
 </html>
